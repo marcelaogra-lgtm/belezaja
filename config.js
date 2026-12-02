@@ -12,5 +12,5 @@ window.BJ = {
   // E-mails que podem abrir a agenda e editar a página (as regras do Firebase usam a mesma lista)
   donos: ["marcelaogra@gmail.com"],
   // Endereço da página das clientes
-  site: "https://marcelaogra-lgtm.github.io/belezaja/"
+  site: "https://marcelasantosmakeup.github.io/belezaja/"
 };
