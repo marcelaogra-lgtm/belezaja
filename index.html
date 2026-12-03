@@ -69,6 +69,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--rose);box-shadow:0 0 
 footer{text-align:center;color:var(--mut);font-size:14px;padding:26px 18px 36px;border-top:1px solid var(--line);margin-top:30px}
 footer a{color:var(--deep);font-weight:600}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hbt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;position:relative;z-index:2}a.mbtn{display:inline-flex;align-items:center;text-decoration:none}a.mbtn[hidden]{display:none}.busy[disabled]{opacity:.55}
 .mbtn{position:relative;z-index:2;font:500 13.5px Jost,sans-serif;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:99px;min-height:38px;padding:0 14px;cursor:pointer;white-space:nowrap}
 .adm-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .adm-bar button,.pub{font:inherit;font-weight:500;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:12px;min-height:42px;padding:0 14px;color:inherit}
@@ -88,7 +89,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:12p
 .sinal .pix button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 14px;color:var(--deep)}
 .alt{display:block;text-align:center;margin:12px 0 0;color:var(--deep);font-weight:500;text-decoration:underline;min-height:40px;line-height:40px}
 .alt[hidden]{display:none}
-body:has(#pagto:not([hidden])) .wafab{display:none}
+body:has(#pagto:not([hidden])) .wafab,:has(#adm:not([hidden])) .wafab{display:none}
 #pagto{padding:8px 0 30px}#pagto[hidden]{display:none}
 .okbox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 20px;box-shadow:0 10px 30px rgba(110,60,68,.08);text-align:center}
 .okbox .okic{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:var(--rg);color:#fff;font-size:30px}
@@ -152,7 +153,7 @@ body:not([data-v=bio]) #bio{display:none}
 <body data-v="bio">
 <div class="wrap">
 <section id="bio" class="bio"><div class="bload" aria-label="Carregando"><svg width="46" height="46" viewBox="0 0 48 48" fill="#fff" aria-hidden="true"><path d="M22 6 C23.6 18 27 21.4 39 23 C27 24.6 23.6 28 22 40 C20.4 28 17 24.6 5 23 C17 21.4 20.4 18 22 6 Z"/></svg></div></section>
-<header><div><p class="logo">Marcela Santos</p><p class="tag">Maquiagem &amp; Sobrancelhas</p></div><button class="mbtn" id="modeBtn" hidden>Meus horários</button></header>
+<header><div><p class="logo">Marcela Santos</p><p class="tag">Maquiagem &amp; Sobrancelhas</p></div><span class="hbt"><a class="mbtn" id="appBtn" href="app/" hidden>Agenda</a><button class="mbtn" id="modeBtn" hidden>Meus horários</button></span></header>
 <main>
  <section id="adm" hidden>
   <div class="cats" id="aTabs"><button data-tab="h" class="on">Horários livres</button><button data-tab="v">Serviços e valores</button><button data-tab="b">Página de bio</button></div>
@@ -331,11 +332,11 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),s=e.t
 const TY={t:'Todos',m:'Maquiagem',s:'Sobrancelha'},NX={'':'t',t:'m',m:'s',s:''};
 const ad={d:ymd(new Date()),dirty:false,dona:false,on:false};
 let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
-function aRender(){const ds=nextDays(46).slice(1);if(ad.d<=ymd(new Date()))ad.d=ds[0];
+function aRender(){const ds=nextDays(46);if(!ad.d||ad.d<ymd(new Date()))ad.d=ds[0];
  $('#aDays').innerHTML=ds.map(k=>{const d=dOf(k),n=Object.keys(DATA.s[k]||{}).length;return`<button data-ad="${k}" class="${ad.d===k?'on':''}"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><span class="bd">${n?n+' livre'+(n>1?'s':''):'&nbsp;'}</span></button>`}).join('');
  const d=dOf(ad.d);$('#aTit').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  const o=DATA.s[ad.d]||{},L=nowLim();let h='';for(let m=420;m<=1260;m+=30){const t=toHM(m),ty=o[t]||'',past=ad.d<L.h||(ad.d===L.h&&m<L.m-30);
-  const bz=isBusy(ad.d,t,30);h+=`<button data-at="${t}" class="${ty?'ty-'+ty:''}${bz?' busy':''}"${past?' disabled':''}>${t}${bz?'<span class="tg">marcado</span>':ty?`<span class="tg">${TY[ty]}</span>`:''}</button>`}
+  const bz=isBusy(ad.d,t,30);h+=`<button data-at="${t}" class="${ty?'ty-'+ty:''}${bz?' busy':''}"${past||(bz&&!ty)?' disabled':''}>${t}${bz?'<span class="tg">marcado</span>':ty?`<span class="tg">${TY[ty]}</span>`:''}</button>`}
  $('#aTimes').innerHTML=h;
  const tot=Object.entries(DATA.s).filter(([k])=>k>=L.h).reduce((n,[,v])=>n+Object.keys(v).length,0);
  $('#aSum').textContent=`${tot} horário${tot===1?'':'s'} livre${tot===1?'':'s'} nos próximos dias${ad.dirty?'. Há alterações ainda não publicadas':''}.`;
@@ -403,7 +404,7 @@ $('#modeBtn').onclick=()=>setMode(!ad.on);
 $('#adm').addEventListener('click',e=>{const dd=e.target.closest('[data-ad]'),tt=e.target.closest('[data-at]'),f=e.target.closest('[data-fill]');
  if(dd){ad.d=dd.dataset.ad;aRender()}
  if(tt&&!tt.disabled){const o=DATA.s[ad.d]||(DATA.s[ad.d]={}),t=tt.dataset.at,n=NX[o[t]||''];if(n)o[t]=n;else delete o[t];if(!Object.keys(o).length)delete DATA.s[ad.d];ad.dirty=true;aRender()}
- if(f){const ty=f.dataset.fill;if(!ty)delete DATA.s[ad.d];else{const o={};for(let m=toMin(ABRE[0]);m<toMin(ABRE[1]);m+=30)o[toHM(m)]=ty;DATA.s[ad.d]=o}ad.dirty=true;aRender()}});
+ if(f){const ty=f.dataset.fill;if(!ty)delete DATA.s[ad.d];else{const o={};for(let m=toMin(ABRE[0]);m<toMin(ABRE[1]);m+=30)if(!isBusy(ad.d,toHM(m),30))o[toHM(m)]=ty;DATA.s[ad.d]=o}ad.dirty=true;aRender()}});
 $('#pub').onclick=async()=>{const b=$('#pub');if(!FB.db||!FB.user)return toast('Entre com seu e-mail para publicar');b.disabled=true;b.textContent='Publicando…';
  for(let i=SRV.length-1;i>=0;i--)if(!String(SRV[i].n||'').trim())SRV.splice(i,1);
  const L=nowLim();for(const k of Object.keys(DATA.s))if(k<L.h)delete DATA.s[k];
@@ -474,7 +475,7 @@ const esperaFB=()=>window.FBX||window.FBX_ERR?Promise.resolve():new Promise(r=>{
  try{const sn=await FB.F.getDoc(FB.F.doc(FB.db,'publico','pagina'));if(sn.exists())aplicar(sn.data())}catch(e){}
  await carregarReservas();
  clearTimeout(tm);
- let primeiro=true;FB.F.onAuthStateChanged(FB.auth,u=>{FB.user=u;ad.dona=isDona(u);$('#modeBtn').hidden=!ad.dona;$('#donaBtn').textContent=ad.dona?'Editar horários e página':'Área da Marcela';
+ let primeiro=true;FB.F.onAuthStateChanged(FB.auth,u=>{FB.user=u;ad.dona=isDona(u);$('#modeBtn').hidden=!ad.dona;$('#appBtn').hidden=!ad.dona;$('#donaBtn').textContent=ad.dona?'Editar horários e página':'Área da Marcela';
   if(primeiro){primeiro=false;if(EDITAR&&!u){iniciar();toast('Entre com o seu e-mail para editar');setTimeout(()=>{const d=document.querySelector('.dona');d&&d.focus()},300);return}iniciar();return}
   if(ad.dona&&(EDITAR||querEditar)&&!ad.on){querEditar=false;setMode(true)}else if(document.body.dataset.v==='bio')bioRender();else if(u&&!ad.dona)toast('Este e-mail não tem acesso para editar')});
 })();
