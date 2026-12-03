@@ -11,6 +11,9 @@ window.BJ = {
   },
   // E-mails que podem abrir a agenda e editar a página (as regras do Firebase usam a mesma lista)
   donos: ["marcelaogra@gmail.com"],
+  // InfiniteTag da Marcela (sem o $) para o sinal online, e minutos que o horário fica segurado esperando o pagamento
+  infinitepay: "marcelakk",
+  reservaMin: 30,
   // Endereço da página das clientes
   site: "https://marcelasantosmakeup.github.io/belezaja/"
 };
