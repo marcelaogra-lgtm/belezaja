@@ -398,7 +398,13 @@ function openPedidos(){const l=[...PED.values()].sort((a,b)=>(b.criado||0)-(a.cr
   setTimeout(openPedidos,500)})})}
 /* horários ocupados para a página das clientes (sem nomes, só intervalos) */
 let pbT=0,lastBusy='';
-function pubSoon(c){if(c!=='agendamentos'||!FD)return;clearTimeout(pbT);pbT=setTimeout(pubBusy,2500)}
+function pubSoon(c){if(!FD)return;if(c==='servicos'){clearTimeout(psT);psT=setTimeout(pubSrv,2500);return}if(c!=='agendamentos')return;clearTimeout(pbT);pbT=setTimeout(pubBusy,2500)}
+/* serviços da página das clientes = serviços do BelezaJá (categorias Sobrancelhas, Maquiagem e Cursos) */
+let psT=0,lastSrv='';const CATS_PAG=['Sobrancelhas','Maquiagem','Cursos'];
+function pubSrv(){if(!FD||!USER)return;const l=arr('servicos').filter(s=>s.online!==false&&CATS_PAG.includes(String(s.cat||'').trim())&&String(s.nome||'').trim())
+ .sort((x,y)=>CATS_PAG.indexOf(x.cat.trim())-CATS_PAG.indexOf(y.cat.trim())||(+x.preco||0)-(+y.preco||0)||String(x.nome).localeCompare(String(y.nome)))
+ .map(s=>({n:String(s.nome).trim(),c:String(s.cat).trim(),d:+s.dur||30,p:+s.preco||0}));
+ if(!l.length)return;const j=JSON.stringify(l);if(j===lastSrv)return;lastSrv=j;F.setDoc(F.doc(FD,'publico','pagina'),{srv:l},{mergeFields:['srv']}).catch(()=>{lastSrv=''})}
 function pubBusy(){if(!FD||!USER)return;const t=today(),o={};
  for(const a of D.agendamentos.values()){if(!a.data||a.data<t||a.status==='cancelado'||a.status==='faltou')continue;const i=toMin(a.ini),f=toMin(a.fim||a.ini);if(!(f>i))continue;(o[a.data]=o[a.data]||[]).push(i+'-'+f)}
  const j=JSON.stringify(o);if(j===lastBusy)return;lastBusy=j;F.setDoc(F.doc(FD,'publico','pagina'),{ocupado:o},{mergeFields:['ocupado']}).catch(()=>{lastBusy=''})}
@@ -408,7 +414,7 @@ async function entrar(){const pv=new F.GoogleAuthProvider();pv.setCustomParamete
  try{await F.signInWithPopup(FA,pv)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))return F.signInWithRedirect(FA,pv);$('#lgMsg').textContent=/popup-closed|cancelled/.test(c)?'':c.includes('unauthorized-domain')?'Este endereço ainda não foi liberado no Firebase (Domínios autorizados).':'Não foi possível entrar agora. Tente de novo.'}}
 function sair(){if(FA)F.signOut(FA).then(()=>location.reload())}
 function listen(){if(listening)return;listening=true;let pend=0;const t=setTimeout(()=>{if(pend>0)setMode('lento')},12000);
- const done=()=>{if(--pend===0){clearTimeout(t);setMode('nuvem');if(view==='agenda')setTimeout(scrollNow,50);setTimeout(autoBaixa,800);setTimeout(pubBusy,2000);setTimeout(ouvirPedidos,1200)}};
+ const done=()=>{if(--pend===0){clearTimeout(t);setMode('nuvem');if(view==='agenda')setTimeout(scrollNow,50);setTimeout(autoBaixa,800);setTimeout(pubBusy,2000);setTimeout(pubSrv,2200);setTimeout(ouvirPedidos,1200)}};
  COLS.forEach(c=>{for(let b=0;b<nb(c);b++){pend++;let first=true,known=new Set();
   F.onSnapshot(bRef(c,b),{includeMetadataChanges:false},s=>{const m=(s.exists()&&s.data().i)||{};known.forEach(id=>{if(!(id in m))D[c].delete(id)});known=new Set(Object.keys(m));for(const id in m)D[c].set(id,Object.assign({},m[id],{id}));
    if(first&&!s.metadata.fromCache){first=false;done()}sched()},e=>{if(first){first=false;done()}toast(errMsg(e))})}});
@@ -704,7 +710,7 @@ function openCliente(c){c=c||{};const hist=c.id?arr('agendamentos').filter(a=>a.
   box.querySelectorAll('[data-usepk]').forEach(b=>b.onclick=async()=>{const[id,i]=b.dataset.usepk.split('|'),p=D.pacotesCli.get(id);if(!p)return;const n=JSON.parse(JSON.stringify(p));n.sessoes[+i].usadas=num(n.sessoes[+i].usadas)+1;await put('pacotesCli',n);const r=n.sessoes[+i];b.closest('.pay').children[1].textContent=Math.max(0,r.total-r.usadas)+' de '+r.total+' restantes';if(r.usadas>=r.total)b.outerHTML='<small class="mut">concluído</small>';toast('Sessão registrada')});
   box.querySelectorAll('[data-ha]').forEach(el=>el.onclick=()=>{const a=D.agendamentos.get(el.dataset.ha);closeModal();a&&openAppt(a)})})}
 function openServico(s){const cats=[...new Set(arr('servicos').map(x=>x.cat).filter(Boolean))].sort();
- formModal(s.id?'Serviço':'Novo serviço',[{k:'nome',l:'Nome',w:1},{k:'cat',l:'Categoria',list:'catL'},{k:'dur',l:'Duração (minutos)',t:'number',def:60},{k:'preco',l:'Preço (R$)',t:'number',step:'0.01'},{k:'custo',l:'Custo do serviço (R$)',t:'number',step:'0.01'},{k:'retorno',l:'Retorno em (dias, 0 = sem retorno)',t:'number'}],s,'servicos',`<datalist id="catL">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`)}
+ formModal(s.id?'Serviço':'Novo serviço',[{k:'nome',l:'Nome',w:1},{k:'cat',l:'Categoria',list:'catL'},{k:'dur',l:'Duração (minutos)',t:'number',def:60},{k:'preco',l:'Preço (R$)',t:'number',step:'0.01'},{k:'custo',l:'Custo do serviço (R$)',t:'number',step:'0.01'},{k:'retorno',l:'Retorno em (dias, 0 = sem retorno)',t:'number'},{k:'online',l:'Aparece na página de agendamento das clientes',t:'chk',def:true}],s,'servicos',`<datalist id="catL">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`)}
 function openDesp(x){const cats=[...new Set(arr('despesas').map(d=>d.cat).filter(Boolean))].sort();
  formModal(x.id?'Despesa':'Nova despesa',[{k:'nome',l:'Descrição',w:1},{k:'valor',l:'Valor (R$)',t:'number',step:'0.01'},{k:'data',l:'Data',t:'date',def:today()},{k:'cat',l:'Categoria',list:'dcL'},{k:'paga',l:'Já está paga',t:'chk',def:true}],x,'despesas',`<datalist id="dcL">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`)}
 function openProf(p){formModal(p.id?'Profissional':'Novo profissional',[{k:'nome',l:'Nome',w:1},{k:'cor',l:'Cor na agenda',t:'color',def:'#b8787f'},{k:'comissao',l:'Comissão (%)',t:'number',step:'0.1'},{k:'ordem',l:'Ordem da coluna',t:'number',def:1},{k:'agenda',l:'Tem agenda',t:'chk',def:true},{k:'ativo',l:'Ativo',t:'chk',def:true}],p,'profissionais')}
