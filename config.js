@@ -14,6 +14,8 @@ window.BJ = {
   // InfiniteTag da Marcela (sem o $) para o sinal online, e minutos que o horário fica segurado esperando o pagamento
   infinitepay: "marcelakk",
   reservaMin: 30,
+  // Valor do sinal (R$) igual para todos os serviços: sobrancelhas, maquiagem e cursos
+  sinal: 20,
   // Endereço da página das clientes
   site: "https://marcelasantosmakeup.github.io/belezaja/"
 };
