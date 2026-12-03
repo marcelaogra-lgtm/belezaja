@@ -439,12 +439,12 @@ function showLogin(msg,other){$('#login').hidden=false;$('#lgMsg').textContent=m
 async function entrar(){const pv=new F.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});$('#lgMsg').textContent='Abrindo o Google…';
  try{await F.signInWithPopup(FA,pv)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))return F.signInWithRedirect(FA,pv);$('#lgMsg').textContent=/popup-closed|cancelled/.test(c)?'':c.includes('unauthorized-domain')?'Este endereço ainda não foi liberado no Firebase (Domínios autorizados).':'Não foi possível entrar agora. Tente de novo.'}}
 function sair(){if(FA)F.signOut(FA).then(()=>location.reload())}
-function listen(){if(listening)return;listening=true;let pend=0;const t=setTimeout(()=>{if(pend>0)setMode('lento')},12000);
+function listen(){if(listening)return;listening=true;let pend=0;const t=setTimeout(()=>{if(pend>0){setMode('lento');setTimeout(pubSrv,500);setTimeout(ouvirPedidos,700)}},12000);
  const done=()=>{if(--pend===0){clearTimeout(t);setMode('nuvem');if(view==='agenda')setTimeout(scrollNow,50);setTimeout(autoBaixa,800);setTimeout(pubBusy,2000);setTimeout(pubSrv,2200);setTimeout(ouvirPedidos,1200)}};
  COLS.forEach(c=>{for(let b=0;b<nb(c);b++){pend++;let first=true,known=new Set();
-  F.onSnapshot(bRef(c,b),{includeMetadataChanges:false},s=>{const m=(s.exists()&&s.data().i)||{};known.forEach(id=>{if(!(id in m))D[c].delete(id)});known=new Set(Object.keys(m));for(const id in m)D[c].set(id,Object.assign({},m[id],{id}));
+  F.onSnapshot(bRef(c,b),{includeMetadataChanges:true},s=>{const m=(s.exists()&&s.data().i)||{};known.forEach(id=>{if(!(id in m))D[c].delete(id)});known=new Set(Object.keys(m));for(const id in m)D[c].set(id,Object.assign({},m[id],{id}));
    if(first&&!s.metadata.fromCache){first=false;done()}sched()},e=>{if(first){first=false;done()}toast(errMsg(e))})}});
- pend++;let fc=true;F.onSnapshot(F.doc(FD,'dados','config'),s=>{const d=s.exists()&&s.data();if(d&&d.cfg)CFG=Object.assign({},CFG_DEF,d.cfg);if(fc&&!s.metadata.fromCache){fc=false;done()}sched()},e=>{if(fc){fc=false;done()}})}
+ pend++;let fc=true;F.onSnapshot(F.doc(FD,'dados','config'),{includeMetadataChanges:true},s=>{const d=s.exists()&&s.data();if(d&&d.cfg)CFG=Object.assign({},CFG_DEF,d.cfg);if(fc&&!s.metadata.fromCache){fc=false;done()}sched()},e=>{if(fc){fc=false;done()}})}
 setInterval(()=>{try{autoBaixa()}catch(e){}},5*60*1000);
 const esperaFB=()=>window.FBX||window.FBX_ERR?Promise.resolve():new Promise(r=>{window.addEventListener('fbx',r,{once:true});setTimeout(r,12000)});
 async function init(){
