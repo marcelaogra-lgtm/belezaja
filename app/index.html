@@ -197,6 +197,7 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover td{background:#fcf4f3}
 
 .plist{display:grid;gap:10px;margin:12px 0}.pitem{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px;background:#fff}.pitem span{font-size:14.5px}.pact{display:flex;gap:8px;flex-wrap:wrap}.pact button{min-height:40px}
 
+.espill{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;margin-left:6px;border:1px solid #ecd59a;border-radius:99px;background:#fff6e0;color:#7a5a12;font:600 13px Jost,sans-serif;box-shadow:none;cursor:pointer;vertical-align:middle}.eshd{margin:14px 0 6px;font-weight:600;color:var(--deep)}.esadd{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}.esadd summary{cursor:pointer;font-weight:600;color:var(--deep)}
 .mhd,.fab,.hojep{display:none}
 @media(max-width:760px){
 #main:has(.mhd) .head,#main:has(.mhd) .bar,#main:has(.mhd) .sum{display:none}
@@ -206,7 +207,7 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover td{background:#fcf4f3}
 .mmes{white-space:nowrap}
 .mtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 .mmes{font:600 20px 'Cormorant Garamond',serif;color:var(--deeper);padding-left:4px}.mmes small{font:500 13px Jost,sans-serif;color:var(--mut)}
-.mic{display:flex;gap:2px}.mic button,.mic a{position:relative;width:42px;height:42px;min-height:42px;padding:0;border:0;background:none;color:var(--deep);border-radius:12px;display:grid;place-items:center;box-shadow:none}
+.mic{display:flex;gap:0}.mic button,.mic a{position:relative;width:38px;height:42px;min-height:42px;padding:0;border:0;background:none;color:var(--deep);border-radius:12px;display:grid;place-items:center;box-shadow:none}
 .mic button:active,.mic a:active{background:var(--blush)}
 .mbd{position:absolute;top:4px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d33a43;color:#fff;font:600 10.5px/17px Jost,sans-serif}
 .mwk{display:grid;grid-template-columns:22px repeat(7,1fr) 22px;align-items:center;gap:2px}
@@ -378,13 +379,13 @@ async function bulkPut(c,items,prog){items=items.map(o=>{o=clean(o);if(!o.id)o.i
  pubSoon(c)}
 
 /* ---- Pedidos da página com sinal online (InfinitePay) ---- */
-const PED=new Map(),PAG=new Map(),RESV=new Map();let pedOn=false,pedT=0,IPH='';const checando=new Set();
+const PED=new Map(),PAG=new Map(),RESV=new Map(),ESP=new Map();let pedOn=false,pedT=0,IPH='';const checando=new Set();
 const RESMIN_APP=+((window.BJ&&BJ.reservaMin)||30);
 const IP_CHECK='https://api.checkout.infinitepay.io/payment_check';
 async function ouvirPedidos(){if(pedOn||!FD)return;pedOn=true;
  try{const pg=await F.getDoc(F.doc(FD,'publico','pagina'));const c=pg.exists()&&pg.data().cfg;IPH=String((c&&c.infinite)||(window.BJ&&BJ.infinitepay)||'').replace(/^\$/,'').trim()}catch(e){IPH=String((window.BJ&&BJ.infinitepay)||'').replace(/^\$/,'')}
  const sub=(nome,M)=>F.onSnapshot(F.collection(FD,nome),q=>{M.clear();q.forEach(d=>M.set(d.id,Object.assign({id:d.id},d.data())));clearTimeout(pedT);pedT=setTimeout(processarPedidos,600);sched()},e=>{});
- sub('pedidos',PED);sub('pagamentos',PAG);sub('reservas',RESV);
+ sub('pedidos',PED);sub('pagamentos',PAG);sub('reservas',RESV);sub('espera',ESP);
  setInterval(processarPedidos,60000)}
 const pedAberto=p=>p.status==='aguardando'||p.status==='verificar';
 async function checarPagamento(p,pg){if(!IPH||!pg||!pg.transaction_nsu||!pg.slug)return null;
@@ -398,7 +399,8 @@ async function processarPedidos(){if(!FD||!USER)return;const agora=Date.now();
    else if(+p.criado+RESMIN_APP*60000<agora){await expirarPedido(p,'expirado')}}
   catch(e){console.warn(e)}finally{checando.delete(p.id)}}
  // limpa reservas de dias que já passaram
- const t=today();for(const r of RESV.values()){if(r.data&&r.data<t){F.deleteDoc(F.doc(FD,'reservas',r.id)).catch(()=>{})}}}
+ const t=today();for(const r of RESV.values()){if(r.data&&r.data<t){F.deleteDoc(F.doc(FD,'reservas',r.id)).catch(()=>{})}}
+ for(const e of ESP.values()){if(e.data&&e.data<t){F.deleteDoc(F.doc(FD,'espera',e.id)).catch(()=>{})}}}
 async function confirmarPedido(p,pg,auto){const tel=p.tel?String(p.tel):'';
  const telF=tel.length===11?`(${tel.slice(0,2)}) ${tel.slice(2,7)}-${tel.slice(7)}`:tel;
  let c=arr('clientes').find(x=>tel.length>=10&&digits(x.tel).slice(-11)===tel.slice(-11))||arr('clientes').find(x=>norm(x.nome)===norm(p.nome));
@@ -414,6 +416,31 @@ async function confirmarPedido(p,pg,auto){const tel=p.tel?String(p.tel):'';
 async function expirarPedido(p,st){await F.setDoc(F.doc(FD,'pedidos',p.id),{status:st},{mergeFields:['status']});
  const r=p.slot&&RESV.get(p.slot);if(r&&r.order===p.order&&r.status!=='pago')await F.deleteDoc(F.doc(FD,'reservas',p.slot)).catch(()=>{})}
 const PST={aguardando:['Aguardando pagamento','#e3bb3c'],verificar:['Conferir pagamento','#ee8a1e'],confirmado:['Confirmado ✓','#5fbf3a'],expirado:['Não pagou (liberado)','#cdbfc1'],recusado:['Recusado','#d33a43']};
+/* ---- lista de espera ---- */
+const PERI={qualquer:'qualquer horário',manha:'manhã',tarde:'tarde',noite:'noite'};
+function espLista(d){const t=today();return[...ESP.values()].filter(e=>e.data&&e.data>=t&&(!d||e.data===d)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.criado||0)-(b.criado||0))}
+function espMsg(e){const n=String(e.nome||'').trim().split(/\s+/)[0]||'';const dia=e.data===today()?'hoje':e.data===addDays(today(),1)?'amanhã':'no dia '+fmtD(e.data).slice(0,5);
+ return`Oi${n?', '+n:''}! 💕 Aqui é a Marcela. Abriu um horário ${dia}${e.servico?' para '+e.servico:''}. Ainda tem interesse? Se quiser, me responde aqui que eu já reservo pra você.`}
+function openEspera(dia){let filtro=dia&&espLista(dia).length?dia:'';
+ const body=()=>{const l=espLista(filtro);let last='';
+  return`<p class="mut" style="margin-top:-6px">Clientes que querem um horário que estava ocupado. Quando abrir uma vaga, toque em <b>Chamar no WhatsApp</b> e a mensagem já vai pronta.</p>
+  ${filtro?`<p style="margin:0 0 10px"><b>${esc(fmtD(filtro))}</b> · <a href="#" data-es="todos">ver a lista toda</a></p>`:''}
+  <div class="plist">${l.length?l.map(e=>{const h=e.data!==last?(last=e.data,`<p class="eshd">${esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(parseD(e.data).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})))}</p>`):'';const w=waHref(e.tel,espMsg(e));
+   return h+`<div class="pitem"><div><b>${esc(e.nome||'')}</b> <small class="mut">${esc(e.tel||'')}</small><br><span>${esc(e.servico||'Qualquer serviço')} · ${esc(PERI[e.periodo]||'qualquer horário')}</span>${e.chamado?`<br><small class="mut">Você chamou em ${fmtD(e.chamado)}</small>`:''}${e.origem==='app'?'':'<br><small class="mut">Entrou pela página</small>'}</div>
+   <div class="pact">${w?`<a class="btn pri" data-es="chamar" data-id="${esc(e.id)}" href="${w}" target="_blank" rel="noopener">Chamar no WhatsApp</a>`:''}<button data-es="del" data-id="${esc(e.id)}">Remover</button></div></div>`}).join(''):`<p class="mut">${filtro?'Ninguém na espera para este dia.':'Ninguém na lista de espera agora.'}</p>`}</div>
+  <details class="esadd"><summary>+ Colocar alguém na lista</summary>
+   <div class="g2" style="margin-top:10px">${fld('Nome','<input id="esN">')}${fld('WhatsApp','<input id="esT" type="tel" inputmode="tel">')}${fld('Serviço',`<input id="esS" list="esSL"><datalist id="esSL">${arr('servicos').map(x=>`<option value="${esc(x.nome)}">`).join('')}</datalist>`)}${fld('Dia',`<input id="esD" type="date" min="${today()}" value="${esc(filtro||today())}">`)}${fld('Período',`<select id="esP">${Object.entries(PERI).map(([k,v])=>`<option value="${k}">${v.charAt(0).toUpperCase()+v.slice(1)}</option>`).join('')}</select>`)}</div>
+   <button class="pri" data-es="add" style="margin-top:10px">Adicionar à lista</button></details>
+  <button class="pri" data-close style="width:100%;min-height:50px;margin-top:12px">Fechar</button>`};
+ modal('Lista de espera',`<div id="esBox">${body()}</div>`,box=>{const B=box.querySelector('#esBox'),re=()=>{B.innerHTML=body()};
+  B.addEventListener('click',async e=>{const t=e.target.closest('[data-es]');if(!t)return;const k=t.dataset.es,id=t.dataset.id;
+   if(k==='todos'){e.preventDefault();filtro='';re()}
+   if(k==='chamar'){const o=ESP.get(id);if(o)o.chamado=today();F.setDoc(F.doc(FD,'espera',id),{chamado:today()},{mergeFields:['chamado']}).catch(()=>{});setTimeout(re,400)}
+   if(k==='del'){await F.deleteDoc(F.doc(FD,'espera',id)).catch(()=>{});ESP.delete(id);re();sched()}
+   if(k==='add'){const v=i=>(B.querySelector('#'+i)||{}).value||'';const nome=v('esN').trim(),tel=digits(v('esT')).slice(-11),data=v('esD');
+    if(nome.length<2)return toast('Escreva o nome');if(!data)return toast('Escolha o dia');
+    const nid=Date.now().toString(36)+Math.random().toString(36).slice(2,8),o={servico:v('esS').trim().slice(0,120),cat:'',data,periodo:v('esP')||'qualquer',nome:nome.slice(0,80),tel,criado:Date.now(),origem:'app'};
+    try{await F.setDoc(F.doc(FD,'espera',nid),o);ESP.set(nid,Object.assign({id:nid},o));filtro='';re();sched();toast('Adicionada à lista de espera')}catch(err){toast(errMsg(err))}}})})}
 function pedidosAbertos(){return [...PED.values()].filter(pedAberto).length}
 function openPedidos(){const l=[...PED.values()].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,60);
  modal('Pedidos da página',`<p class="mut" style="margin-top:-6px">Quando a cliente paga o sinal online, o agendamento entra sozinho na agenda. Aqui você vê todos os pedidos e resolve os que ficaram pendentes.</p>
@@ -500,26 +527,27 @@ V.agenda=()=>{if(A.mode==='mes')return V.mes();
  const dayA=ap.filter(a=>a.data===d0&&ativo(a)&&a.tipo!=='bloqueio');
  const longD=parseD(d0).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
- const mA=parseD(wk[0]).getMonth(),mB=parseD(wk[6]).getMonth(),nPed=pedidosAbertos(),nLem=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;
+ const mA=parseD(wk[0]).getMonth(),mB=parseD(wk[6]).getMonth(),nPed=pedidosAbertos(),nEsp=espLista().length,nEspD=espLista(d0).length,nLem=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;
  const IC=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
  const mhd=`<div class="mhd"><div class="mtop"><span class="mmes">${mA===mB?MES[mA]:MES[mA].slice(0,3)+' · '+MES[mB].slice(0,3)} <small>${parseD(wk[6]).getFullYear()}</small></span><span class="mic">
   <button data-act="mode" data-v="${A.mode==='dia'?'semana':'dia'}" aria-label="${A.mode==='dia'?'Ver semana':'Ver dia'}">${A.mode==='dia'?IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M9.2 10v10M14.8 10v10"/>'):IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17"/>')}</button>
   <button data-act="mode" data-v="mes" aria-label="Mês">${IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>')}</button>
   <a href="${esc(PAGE_URL)}?editar" aria-label="Horários disponíveis online" title="Horários online">${IC('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>')}</a>
   ${nPed?`<button data-act="pedidos" aria-label="Pedidos online">${IC('<path d="M4 13.5 6.5 5h11L20 13.5V19H4z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>')}<b class="mbd">${nPed}</b></button>`:''}
+  <button data-act="espera" aria-label="Lista de espera">${IC('<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 3 5.5 4 8.5-1 3-4 4.5-4 8.5M16 3.5c0 4-3 5.5-4 8.5 1 3 4 4.5 4 8.5"/>')}${nEsp?`<b class="mbd" style="background:#c58b2c">${nEsp}</b>`:''}</button>
   <button data-act="lembretes" aria-label="Lembretes de amanhã">${IC('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')}${nLem?`<b class="mbd">${nLem}</b>`:''}</button></span></div>
   <div class="mwk"><button class="mar" data-act="navwk" data-v="-1" aria-label="Semana anterior">‹</button>${wk.map(d=>`<button data-act="day" data-v="${d}" class="${d===d0&&A.mode==='dia'?'on':''}${d===t?' hj':''}"><small>${DOW[parseD(d).getDay()]}</small><b>${parseD(d).getDate()}</b></button>`).join('')}<button class="mar" data-act="navwk" data-v="1" aria-label="Próxima semana">›</button></div>
-  <p class="mtit">${A.mode==='dia'?(d0===t?'Hoje, ':'')+esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(parseD(d0).toLocaleDateString('pt-BR',d0===t?{day:'numeric',month:'long'}:{weekday:'long',day:'numeric',month:'long'}))):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}${A.mode==='dia'&&dayA.length?` <small>· ${dayA.length} atendimento${dayA.length===1?'':'s'}</small>`:''}</p></div>
+  <p class="mtit">${A.mode==='dia'?(d0===t?'Hoje, ':'')+esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(parseD(d0).toLocaleDateString('pt-BR',d0===t?{day:'numeric',month:'long'}:{weekday:'long',day:'numeric',month:'long'}))):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}${A.mode==='dia'&&dayA.length?` <small>· ${dayA.length} atendimento${dayA.length===1?'':'s'}</small>`:''}${A.mode==='dia'&&nEspD?` <button class="espill" data-act="espera" data-v="${d0}">⏳ ${nEspD} na espera</button>`:''}</p></div>
  <button class="fab" data-act="novo" aria-label="Novo agendamento">+</button>${d0!==t||A.mode!=='dia'?'<button class="hojep" data-act="hoje">Hoje</button>':''}`;
  return`${mhd}<div class="head"><div><p class="mut">${d0===t?'Hoje':'Agenda'}</p><h1>${A.mode==='dia'?esc(longD.charAt(0).toUpperCase()+longD.slice(1)):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}</h1></div>
- <div class="acts"><button data-act="pedidos">🌐 Pedidos online${(()=>{const n=pedidosAbertos();return n?` <b class="lbadge">${n}</b>`:''})()}</button><button data-act="lembretes">🔔 Lembretes de amanhã${(()=>{const n=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button class="pri" data-act="novo">+ Agendar</button></div></div>
+ <div class="acts"><button data-act="pedidos">🌐 Pedidos online${(()=>{const n=pedidosAbertos();return n?` <b class="lbadge">${n}</b>`:''})()}</button><button data-act="lembretes">🔔 Lembretes de amanhã${(()=>{const n=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button data-act="espera">⏳ Lista de espera${(()=>{const n=espLista().length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button class="pri" data-act="novo">+ Agendar</button></div></div>
  <div class="bar"><div class="seg"><button data-act="mode" data-v="dia" class="${A.mode==='dia'?'on':''}">Dia</button><button data-act="mode" data-v="semana" class="${A.mode==='semana'?'on':''}">Semana</button><button data-act="mode" data-v="mes">Mês</button></div>
  <button data-act="nav" data-v="-1" aria-label="Anterior">‹</button>
  <div class="days">${wk.map(d=>`<button data-act="day" data-v="${d}" class="${d===d0&&A.mode==='dia'?'on':''} ${d===t?'hj':''}"><small>${DOW[parseD(d).getDay()]}</small>${fmtD(d).slice(0,5)}</button>`).join('')}</div>
  <button data-act="nav" data-v="1" aria-label="Próximo">›</button>
  <input type="date" id="agData" value="${d0}" aria-label="Ir para data"><button data-act="hoje">Hoje</button>
  ${A.mode==='semana'?`<select id="agProf" aria-label="Profissional">${opt('todos','Todos os profissionais',A.prof)}${profs.map(p=>opt(p.id,p.nome,A.prof)).join('')}</select>`:''}</div>
- ${A.mode==='dia'?`<div class="sum"><span><b>${dayA.length}</b> atendimento${dayA.length===1?'':'s'}</span><span>Previsto <b>${brl(dayA.reduce((s,a)=>s+(+a.total||0),0))}</b></span><span>Recebido <b>${brl(dayA.reduce((s,a)=>s+pago(a),0))}</b></span></div>`:''}
+ ${A.mode==='dia'?`<div class="sum"><span><b>${dayA.length}</b> atendimento${dayA.length===1?'':'s'}</span><span>Previsto <b>${brl(dayA.reduce((s,a)=>s+(+a.total||0),0))}</b></span><span>Recebido <b>${brl(dayA.reduce((s,a)=>s+pago(a),0))}</b></span>${espLista(d0).length?`<button class="espill" data-act="espera" data-v="${d0}">⏳ ${espLista(d0).length} na lista de espera</button>`:''}</div>`:''}
  <div class="cal" style="--n:${cols.length}"><div class="ch corner"></div>${cols.map(c=>`<div class="ch">${c.c?`<span class="dot" style="background:${colr(c.c)}"></span>`:''}${esc(c.l)}</div>`).join('')}
  <div class="tm">${slots.map(m=>`<div style="height:${sh}px">${toHM(m)}</div>`).join('')}</div>${cols.map(col).join('')}</div>
  <p class="mut aghint" style="font-size:13px;margin-top:8px">Clique num horário vazio para agendar. Áreas listradas ficam fora do expediente.</p>`};
@@ -793,7 +821,7 @@ const H={mode:v=>{A.mode=v;render()},nav:v=>{if(A.mode==='mes'){const d=parseD(A
  srv:v=>openServico(D.servicos.get(v)),novosrv:()=>openServico({}),msg:v=>openMsg(D.mensagens.get(v)),novamsg:()=>openMsg({}),
  desp:v=>openDesp(D.despesas.get(v)),novadesp:()=>openDesp({}),dso:v=>{D2.so=v==='1';render()},dpaga:v=>{const x=D.despesas.get(v);x&&put('despesas',Object.assign({},x,{paga:!x.paga}))},
  prof:v=>openProf(D.profissionais.get(v)),novoprof:()=>openProf({}),rper:v=>{R.per=v;render()},
- bkcopy:()=>{const o={cfg:CFG,data:today()};COLS.forEach(c=>o[c]=arr(c));copy(JSON.stringify(o),'Backup copiado: cole num arquivo de texto e guarde')},bkrest:openRestore,sair,pedidos:openPedidos};
+ bkcopy:()=>{const o={cfg:CFG,data:today()};COLS.forEach(c=>o[c]=arr(c));copy(JSON.stringify(o),'Backup copiado: cole num arquivo de texto e guarde')},bkrest:openRestore,sair,pedidos:openPedidos,espera:v=>openEspera(v)};
 $('#main').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=H[b.dataset.act];if(f){e.stopPropagation();f(b.dataset.v,b,e)}});
 $('#main').addEventListener('input',e=>{if(e.target.id==='cliQ'){C.q=e.target.value;C.page=0;sched()}});
 $('#main').addEventListener('change',e=>{const t=e.target,v=t.value;switch(t.id){case'agData':if(v){A.date=v;render()}break;case'agProf':A.prof=v;render();break;case'anivMes':C.mes=v;render();break;case'cliMsg':C.msg[C.tab]=v;render();break;case'dMes':D2.mes=v;render();break;case'rDe':R.de=v;render();break;case'rAte':R.ate=v;render();break;case'rAno':R.ano=v;render();break;case'srvCat':S2.cat=v;render();break}});
@@ -846,7 +874,7 @@ function openApptView(id){let delC=false,waOpen=false,obsEd=false;
  const a0=D.agendamentos.get(id);
  modal(a0&&a0.tipo==='bloqueio'?'Bloqueio':'Atendimento',`<div id="avBox">${view()}</div>`,box=>{const B=box.querySelector('#avBox'),re=()=>{B.innerHTML=view()};
   B.addEventListener('click',async e=>{const t=e.target.closest('[data-av],[data-st]');if(!t)return;const a=D.agendamentos.get(id);if(!a)return;
-   if(t.dataset.st){const ns=t.dataset.st;await put('agendamentos',Object.assign({},a,{status:ns,autoBaixa:false}));re();if(STNOTA[ns]){const i=B.querySelector('#avStN');if(i)i.focus()}return toast('Situação: '+STATUS[ns]+(STNOTA[ns]?'. Se quiser, escreva o que aconteceu.':''))}
+   if(t.dataset.st){const ns=t.dataset.st;await put('agendamentos',Object.assign({},a,{status:ns,autoBaixa:false}));re();if((ns==='cancelado'||ns==='faltou')&&espLista(a.data).length){const n=espLista(a.data).length;return toast(`Vagou um horário! Tem ${n} cliente${n>1?'s':''} na lista de espera deste dia (⏳ na agenda).`)}if(STNOTA[ns]){const i=B.querySelector('#avStN');if(i)i.focus()}return toast('Situação: '+STATUS[ns]+(STNOTA[ns]?'. Se quiser, escreva o que aconteceu.':''))}
    if(t.dataset.av==='stnok'){const v=(B.querySelector('#avStN')||{}).value||'';await put('agendamentos',Object.assign({},a,{stNota:v.trim()}));re();return toast('Anotação salva')}
    const k=t.dataset.av;
    if(k==='wa'){waOpen=!waOpen;re()}
