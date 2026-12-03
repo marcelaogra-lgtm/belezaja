@@ -196,6 +196,32 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover td{background:#fcf4f3}
 
 
 .plist{display:grid;gap:10px;margin:12px 0}.pitem{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px;background:#fff}.pitem span{font-size:14.5px}.pact{display:flex;gap:8px;flex-wrap:wrap}.pact button{min-height:40px}
+
+.mhd,.fab,.hojep{display:none}
+@media(max-width:760px){
+#main:has(.mhd) .head,#main:has(.mhd) .bar,#main:has(.mhd) .sum{display:none}
+#main:has(.mhd){padding-top:0}
+.mhd{display:block;margin:0 -14px 8px;padding:6px 10px 8px;background:rgba(251,246,245,.97);border-bottom:1px solid var(--line)}
+.aghint{display:none}
+.mmes{white-space:nowrap}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.mmes{font:600 20px 'Cormorant Garamond',serif;color:var(--deeper);padding-left:4px}.mmes small{font:500 13px Jost,sans-serif;color:var(--mut)}
+.mic{display:flex;gap:2px}.mic button,.mic a{position:relative;width:42px;height:42px;min-height:42px;padding:0;border:0;background:none;color:var(--deep);border-radius:12px;display:grid;place-items:center;box-shadow:none}
+.mic button:active,.mic a:active{background:var(--blush)}
+.mbd{position:absolute;top:4px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d33a43;color:#fff;font:600 10.5px/17px Jost,sans-serif}
+.mwk{display:grid;grid-template-columns:22px repeat(7,1fr) 22px;align-items:center;gap:2px}
+.mwk button{min-height:0;height:54px;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;color:var(--ink)}
+.mwk button small{font-size:11.5px;color:var(--mut);font-weight:500}.mwk button b{font:500 18px Jost,sans-serif}
+.mwk button.hj b{color:var(--deep);font-weight:700}
+.mwk button.on{background:var(--rg);color:#fff;box-shadow:0 6px 16px rgba(142,90,98,.3)}.mwk button.on small,.mwk button.on b{color:#fff}
+.mwk .mar{height:40px;color:var(--mut);font-size:22px;border-radius:10px}
+.mtit{margin:6px 0 0;text-align:center;font:600 15px Jost,sans-serif;color:var(--deep)}.mtit small{color:var(--mut);font-weight:500}
+.cal .ch{font-size:15px!important;padding:6px 4px!important}
+.ap .stl,.ap i{display:none}.ap{font-size:13px;padding:6px 9px}.ap b{font-size:12px}
+.ap .ob{display:none}
+.fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:55;width:58px;height:58px;min-height:58px;padding:0;border:0;border-radius:50%;background:var(--rg);color:#fff;font:300 34px/1 Jost,sans-serif;box-shadow:0 10px 26px rgba(110,60,68,.35)}
+.hojep{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:55;min-height:38px;padding:0 18px;border:0;border-radius:99px;background:#fff;color:var(--deep);font:600 14px Jost,sans-serif;box-shadow:0 6px 18px rgba(110,60,68,.22)}
+}
 .tabbar,#sheet{display:none}
 @media(max-width:760px){
 aside nav{display:none}aside{flex-direction:row;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
@@ -466,12 +492,24 @@ V.agenda=()=>{if(A.mode==='mes')return V.mes();
   const sl=slots.map(m=>`<div class="slot${!e.on||m<toMin(e.i)||m>=toMin(e.f)?' off':''}" data-act="slot" data-t="${toHM(m)}" style="height:${sh}px"></div>`).join('');
   const bl=lanes(inCol(c)).map(o=>{const a=o.a,s=toMin(a.ini),en=Math.max(toMin(a.fim),s+st/2),w=100/o.n,sd=saldo(a);
    const isB=a.tipo==='bloqueio';
-   return`<button class="ap st-${esc(a.status||'agendado')}${isB?' bl':''}" data-act="ap" data-v="${esc(a.id)}" style="top:${(s-lo)*PM+1}px;height:${Math.max((en-s)*PM-3,22)}px;left:calc(${o.l*w}% + 3px);width:calc(${w}% - 6px);--pc:${pc(a.prof)}"><b>${esc(a.ini)}–${esc(a.fim)} · ${isB?'Bloqueio':esc(STATUS[a.status]||'Agendado')}${a.serie?' ↻':''}${a.lembrete&&!isB?' 🔔':''}</b>${esc(a.clienteNome||'Sem nome')}<span>${esc(srvNames(a))}</span>${a.obs?`<span class="ob">Obs: ${esc(a.obs)}</span>`:''}${+a.total>0?(sd>0.009?`<i>falta ${brl(sd)}</i>`:'<i class="ok">pago</i>'):''}</button>`}).join('');
+   return`<button class="ap st-${esc(a.status||'agendado')}${isB?' bl':''}" data-act="ap" data-v="${esc(a.id)}" style="top:${(s-lo)*PM+1}px;height:${Math.max((en-s)*PM-3,22)}px;left:calc(${o.l*w}% + 3px);width:calc(${w}% - 6px);--pc:${pc(a.prof)}"><b>${esc(a.ini)}–${esc(a.fim)}<span class="stl"> · ${isB?'Bloqueio':esc(STATUS[a.status]||'Agendado')}</span>${a.serie?' ↻':''}${a.lembrete&&!isB?' 🔔':''}${a.obs?'<span class="obi"> 📝</span>':''}</b>${esc(a.clienteNome||'Sem nome')}<span>${esc(srvNames(a))}</span>${a.obs?`<span class="ob">Obs: ${esc(a.obs)}</span>`:''}${+a.total>0?(sd>0.009?`<i>falta ${brl(sd)}</i>`:'<i class="ok">pago</i>'):''}</button>`}).join('');
   const nl=c.d===t&&nm>=lo&&nm<hi?`<div class="now" style="top:${(nm-lo)*PM}px"></div>`:'';
   return`<div class="col" data-d="${c.d}" data-p="${esc(c.p)}">${sl}${bl}${nl}</div>`};
  const dayA=ap.filter(a=>a.data===d0&&ativo(a)&&a.tipo!=='bloqueio');
  const longD=parseD(d0).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
- return`<div class="head"><div><p class="mut">${d0===t?'Hoje':'Agenda'}</p><h1>${A.mode==='dia'?esc(longD.charAt(0).toUpperCase()+longD.slice(1)):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}</h1></div>
+ const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ const mA=parseD(wk[0]).getMonth(),mB=parseD(wk[6]).getMonth(),nPed=pedidosAbertos(),nLem=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;
+ const IC=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+ const mhd=`<div class="mhd"><div class="mtop"><span class="mmes">${mA===mB?MES[mA]:MES[mA].slice(0,3)+' · '+MES[mB].slice(0,3)} <small>${parseD(wk[6]).getFullYear()}</small></span><span class="mic">
+  <button data-act="mode" data-v="${A.mode==='dia'?'semana':'dia'}" aria-label="${A.mode==='dia'?'Ver semana':'Ver dia'}">${A.mode==='dia'?IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M9.2 10v10M14.8 10v10"/>'):IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17"/>')}</button>
+  <button data-act="mode" data-v="mes" aria-label="Mês">${IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>')}</button>
+  <a href="${esc(PAGE_URL)}?editar" aria-label="Horários disponíveis online" title="Horários online">${IC('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>')}</a>
+  ${nPed?`<button data-act="pedidos" aria-label="Pedidos online">${IC('<path d="M4 13.5 6.5 5h11L20 13.5V19H4z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>')}<b class="mbd">${nPed}</b></button>`:''}
+  <button data-act="lembretes" aria-label="Lembretes de amanhã">${IC('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')}${nLem?`<b class="mbd">${nLem}</b>`:''}</button></span></div>
+  <div class="mwk"><button class="mar" data-act="navwk" data-v="-1" aria-label="Semana anterior">‹</button>${wk.map(d=>`<button data-act="day" data-v="${d}" class="${d===d0&&A.mode==='dia'?'on':''}${d===t?' hj':''}"><small>${DOW[parseD(d).getDay()]}</small><b>${parseD(d).getDate()}</b></button>`).join('')}<button class="mar" data-act="navwk" data-v="1" aria-label="Próxima semana">›</button></div>
+  <p class="mtit">${A.mode==='dia'?(d0===t?'Hoje, ':'')+esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(parseD(d0).toLocaleDateString('pt-BR',d0===t?{day:'numeric',month:'long'}:{weekday:'long',day:'numeric',month:'long'}))):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}${A.mode==='dia'&&dayA.length?` <small>· ${dayA.length} atendimento${dayA.length===1?'':'s'}</small>`:''}</p></div>
+ <button class="fab" data-act="novo" aria-label="Novo agendamento">+</button>${d0!==t||A.mode!=='dia'?'<button class="hojep" data-act="hoje">Hoje</button>':''}`;
+ return`${mhd}<div class="head"><div><p class="mut">${d0===t?'Hoje':'Agenda'}</p><h1>${A.mode==='dia'?esc(longD.charAt(0).toUpperCase()+longD.slice(1)):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}</h1></div>
  <div class="acts"><button data-act="pedidos">🌐 Pedidos online${(()=>{const n=pedidosAbertos();return n?` <b class="lbadge">${n}</b>`:''})()}</button><button data-act="lembretes">🔔 Lembretes de amanhã${(()=>{const n=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button class="pri" data-act="novo">+ Agendar</button></div></div>
  <div class="bar"><div class="seg"><button data-act="mode" data-v="dia" class="${A.mode==='dia'?'on':''}">Dia</button><button data-act="mode" data-v="semana" class="${A.mode==='semana'?'on':''}">Semana</button><button data-act="mode" data-v="mes">Mês</button></div>
  <button data-act="nav" data-v="-1" aria-label="Anterior">‹</button>
@@ -482,7 +520,7 @@ V.agenda=()=>{if(A.mode==='mes')return V.mes();
  ${A.mode==='dia'?`<div class="sum"><span><b>${dayA.length}</b> atendimento${dayA.length===1?'':'s'}</span><span>Previsto <b>${brl(dayA.reduce((s,a)=>s+(+a.total||0),0))}</b></span><span>Recebido <b>${brl(dayA.reduce((s,a)=>s+pago(a),0))}</b></span></div>`:''}
  <div class="cal" style="--n:${cols.length}"><div class="ch corner"></div>${cols.map(c=>`<div class="ch">${c.c?`<span class="dot" style="background:${colr(c.c)}"></span>`:''}${esc(c.l)}</div>`).join('')}
  <div class="tm">${slots.map(m=>`<div style="height:${sh}px">${toHM(m)}</div>`).join('')}</div>${cols.map(col).join('')}</div>
- <p class="mut" style="font-size:13px;margin-top:8px">Clique num horário vazio para agendar. Áreas listradas ficam fora do expediente.</p>`};
+ <p class="mut aghint" style="font-size:13px;margin-top:8px">Clique num horário vazio para agendar. Áreas listradas ficam fora do expediente.</p>`};
 
 V.mes=()=>{const d0=parseD(A.date),y=d0.getFullYear(),m=d0.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),t=today();
  const days=[];for(let k=addDays(ymd(first),-first.getDay()),e=addDays(ymd(last),6-last.getDay());k<=e;k=addDays(k,1))days.push(k);
@@ -744,7 +782,7 @@ function openRestore(){modal('Restaurar backup',`<p class="mut" style="margin-bo
  try{for(const c of COLS)if(Array.isArray(o[c])&&o[c].length){s.textContent='Restaurando '+c+'…';await bulkPut(c,o[c].filter(x=>x&&typeof x==='object'),(d,n)=>{s.textContent=`${c}: ${d}/${n}`})}if(o.cfg)await putCfg(o.cfg);s.textContent='Backup restaurado.';toast('Backup restaurado')}catch(e){s.textContent=errMsg(e)}},'Confirmar restauração?')})}
 
 /* ---------- eventos ---------- */
-const H={mode:v=>{A.mode=v;render()},nav:v=>{if(A.mode==='mes'){const d=parseD(A.date);A.date=ymd(new Date(d.getFullYear(),d.getMonth()+ +v,1))}else A.date=addDays(A.date,(A.mode==='dia'?1:7)*+v);render()},day:v=>{A.date=v;A.mode='dia';render()},hoje:()=>{A.date=today();lastView='';render()},mlist:v=>{A.mlist=v==='1';render()},
+const H={mode:v=>{A.mode=v;render()},nav:v=>{if(A.mode==='mes'){const d=parseD(A.date);A.date=ymd(new Date(d.getFullYear(),d.getMonth()+ +v,1))}else A.date=addDays(A.date,(A.mode==='dia'?1:7)*+v);render()},day:v=>{A.date=v;A.mode='dia';render()},navwk:v=>{A.date=addDays(A.date,7*+v);render()},hoje:()=>{A.date=today();lastView='';render()},mlist:v=>{A.mlist=v==='1';render()},
  novo:()=>openAppt({data:A.date,ini:nextSlot(),prof:A.mode==='semana'?A.prof:undefined}),
  slot:(v,b)=>{const c=b.closest('.col');openAppt({data:c.dataset.d,ini:b.dataset.t,prof:c.dataset.p})},ap:v=>{if(D.agendamentos.has(v))openApptView(v)},
  receber:v=>{const a=D.agendamentos.get(v);a&&openReceber(a)},ctab:v=>{C.tab=v;C.page=0;render()},cpg:v=>{C.page+=+v;render();window.scrollTo(0,0)},
