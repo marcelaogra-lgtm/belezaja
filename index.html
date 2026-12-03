@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Maquiagem e design de sobrancelhas em Uberlândia. Agende seu horário com a Marcela Santos.">
 <meta property="og:title" content="Marcela Santos · Maquiagem & Sobrancelhas">
-<meta property="og:description" content="Agende seu horário: escolha o serviço, o dia e o horário e mande o pedido pelo WhatsApp.">
+<meta property="og:description" content="Agende seu horário: escolha o serviço, o dia e o horário livre e confirme na hora com o sinal.">
 <meta property="og:image" content="https://marcelasantosmakeup.github.io/belezaja/icons/ms-512.png">
 <link rel="icon" href="icons/ms-32.png">
 <link rel="apple-touch-icon" href="icons/ms-180.png">
@@ -195,12 +195,12 @@ body:not([data-v=bio]) #bio{display:none}
  <div id="cli">
  <button type="button" class="back" id="toBio">← Voltar para o início</button>
  <h1>Olá! Que bom te ver por aqui.</h1>
- <p class="lead">Escolha o serviço, o dia e o horário livre e me mande o pedido pelo WhatsApp. O agendamento é confirmado depois do sinal via Pix. Os horários aparecem a partir do dia seguinte.</p>
+ <p class="lead">Escolha o serviço, o dia e o horário livre e pague o sinal pelo Pix ou cartão. Pronto: seu horário fica confirmado na hora, sem precisar esperar resposta.</p>
  <h2><span class="n">1</span>Serviço</h2>
  <div class="cats" id="cats"></div>
  <div class="srv" id="srv"></div>
  <section id="sDia" hidden><h2><span class="n">2</span>Dia</h2><div class="days" id="days"></div><p class="hint" id="dHint"></p></section>
- <section id="sHora" hidden><h2><span class="n">3</span>Horário <small id="durL"></small></h2><div class="times" id="times"></div><p class="hint">Estes são os horários livres que separei. A confirmação final é pelo WhatsApp.</p></section>
+ <section id="sHora" hidden><h2><span class="n">3</span>Horário <small id="durL"></small></h2><div class="times" id="times"></div><p class="hint">Estes são os meus horários livres. Ao pagar o sinal, o horário fica reservado para você.</p></section>
  <section id="sDados" hidden><h2><span class="n">4</span>Seus dados</h2>
   <label><span>Seu nome</span><input id="nome" autocomplete="name" placeholder="Como posso te chamar?"></label>
   <label><span>Seu WhatsApp</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(34) 99999-9999"></label>
@@ -300,7 +300,7 @@ const entOf=s=>Math.max(0,+PAY.ent[s.c]||0);
 async function copyTxt(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}const el=document.getElementById('toast');if(el){el.textContent=msg;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2400)}}
 function resumo(){const s=SRV[st.s],d=dOf(st.d);const dt=`${DOW[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth()+1)}`;
  const p=+s.p||0,en=entOf(s),rest=p?Math.max(0,p-en):0;
- $('#res').innerHTML=`<div><span>Serviço</span><b>${esc(s.n)}</b></div><div><span>Dia</span><b>${dt}</b></div><div><span>Horário</span><b>${st.t}</b></div><div><span>Valor</span><b>${p?brl(p):'Sob consulta'}</b></div>${en?`<div><span>Sinal via Pix</span><b>${brl(en)}</b></div><div><span>Restante</span><b>no dia do atendimento</b></div>`:''}`;
+ $('#res').innerHTML=`<div><span>Serviço</span><b>${esc(s.n)}</b></div><div><span>Dia</span><b>${dt}</b></div><div><span>Horário</span><b>${st.t}</b></div><div><span>Valor</span><b>${p?brl(p):'Sob consulta'}</b></div>${en?`<div><span>Sinal</span><b>${brl(en)}</b></div><div><span>Restante</span><b>no dia do atendimento</b></div>`:''}`;
  const sb=$('#sinal');
  if(en){if(!sb.dataset.k||sb.dataset.k!==st.s+'|'+en){sb.dataset.k=st.s+'|'+en;
   sb.innerHTML=payOn()?`<div class="sinal">Para garantir seu horário, pague agora o <b>sinal de ${brl(en)}</b> (não reembolsável) por <b>Pix ou cartão</b>. O restante é pago no dia do atendimento via Pix, dinheiro ou cartão de débito ou crédito (com taxa).
