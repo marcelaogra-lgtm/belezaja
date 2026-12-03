@@ -172,7 +172,7 @@ body:not([data-v=bio]) #bio{display:none}
    <h1>Serviços e valores</h1>
    <p class="lead">Altere nome, categoria, duração e preço. Preço 0 aparece como "Sob consulta". Depois é só publicar.</p>
    <div id="aSrv" class="srvEd"></div>
-   <div class="adm-bar"><button id="addSrv">+ Adicionar serviço</button></div>
+   <div class="adm-bar" hidden><button id="addSrv">+ Adicionar serviço</button></div>
   </div>
   <div id="tabB" hidden class="bioEd">
    <h1>Página de bio</h1>
@@ -272,6 +272,7 @@ const DATA=(()=>{try{const o=JSON.parse(document.getElementById('slots').textCon
 if(!Array.isArray(DATA.srv)||!DATA.srv.length)DATA.srv=SRV0.map(x=>Object.assign({},x));
 const SRV=DATA.srv;
 const PAY=Object.assign({pix:'34996841164',pixNome:'Marcela Santos',ent:{Sobrancelhas:20,Maquiagem:40,Cursos:50}},DATA.cfg||{});PAY.ent=Object.assign({Sobrancelhas:20,Maquiagem:40,Cursos:50},PAY.ent||{});
+const SINAL_FIXO=+((window.BJ&&BJ.sinal)||0);function sinalFixo(){if(SINAL_FIXO>0)['Sobrancelhas','Maquiagem','Cursos'].forEach(c=>PAY.ent[c]=SINAL_FIXO)}sinalFixo();
 const CATS=['Sobrancelhas','Maquiagem','Cursos'];
 const catOk=(ty,c)=>ty==='t'||(ty==='m'&&c!=='Sobrancelhas')||(ty==='s'&&c==='Sobrancelhas');
 const nowLim=()=>{const n=new Date();return{h:ymd(n),m:n.getHours()*60+n.getMinutes()+30}};
@@ -342,6 +343,7 @@ function aRender(){const ds=nextDays(46).slice(1);if(ad.d<=ymd(new Date()))ad.d=
  $('#pub').disabled=!ad.dirty}
 function cfgRender(){const b=$('#aCfg');if(b.contains(document.activeElement))return;b.innerHTML=CATS.map(c=>`<div class="row"><span>Entrada para ${c}</span><input data-ent="${c}" type="number" min="0" step="0.01" inputmode="decimal" value="${+PAY.ent[c]||0}" aria-label="Entrada ${c}"></div>`).join('')+`<div class="row"><span>Chave Pix</span><input data-pay="pix" value="${esc(PAY.pix)}" style="grid-column:2"></div><div class="row"><span>Nome no Pix</span><input data-pay="pixNome" value="${esc(PAY.pixNome)}"></div><div class="row"><span>InfiniteTag (sinal online)</span><input data-pay="infinite" value="${esc(PAY.infinite||'')}" placeholder="sem o $; vazio = só Pix manual"></div>`}
 function vRender(){cfgRender();const box=$('#aSrv');if(box.contains(document.activeElement))return;
+ box.innerHTML=`<p class="hint" style="margin:0 0 10px">Os serviços e valores desta página vêm do <b>BelezaJá → Serviços & Pacotes</b> e se atualizam sozinhos. Para mudar nome, preço, duração ou tirar um serviço da página, altere lá.</p>`+SRV.map(x=>`<div class="sv" style="opacity:.85"><span style="flex:1">${esc(x.n)} <small style="color:var(--mut)">· ${esc(x.c)} · ${x.d} min</small></span><b>${x.p?brl(x.p):'Sob consulta'}</b></div>`).join('');return;
  box.innerHTML=SRV.map((x,i)=>`<div class="sv"><input data-i="${i}" data-k="n" value="${esc(x.n)}" aria-label="Nome do serviço"><select data-i="${i}" data-k="c" aria-label="Categoria">${CATS.map(c=>`<option${c===x.c?' selected':''}>${c}</option>`).join('')}</select><label class="mini"><span>Min</span><input data-i="${i}" data-k="d" type="number" min="5" step="5" value="${x.d}"></label><label class="mini"><span>R$</span><input data-i="${i}" data-k="p" type="number" min="0" step="0.01" inputmode="decimal" value="${x.p}"></label><button data-del="${i}" aria-label="Remover ${esc(x.n)}">×</button></div>`).join('')}
 $('#aCfg').addEventListener('input',e=>{const el=e.target;if(el.dataset.ent)PAY.ent[el.dataset.ent]=+el.value||0;else if(el.dataset.pay)PAY[el.dataset.pay]=el.value.trim();ad.dirty=true;$('#pub').disabled=false;$('#aSum').textContent='Há alterações ainda não publicadas.'});
 $('#aSrv').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i,k=el.dataset.k;if(!SRV[i]||!k)return;SRV[i][k]=k==='d'||k==='p'?(+el.value||0):el.value;ad.dirty=true;$('#pub').disabled=false;$('#aSum').textContent='Há alterações ainda não publicadas.'});
@@ -458,7 +460,7 @@ async function voltouDoPagamento(){const q=new URLSearchParams(location.search),
 const FB={F:window.FBX,db:null,auth:null,user:null};
 const isDona=u=>!!u&&((window.BJ&&BJ.donos)||[]).map(x=>String(x).toLowerCase().trim()).includes(String(u.email||'').toLowerCase());
 function aplicar(d){if(!d)return;if(d.s)DATA.s=d.s;if(d.ocupado)DATA.ocupado=d.ocupado;if(Array.isArray(d.srv)&&d.srv.length)SRV.splice(0,SRV.length,...d.srv);
- if(d.cfg){Object.assign(PAY,d.cfg);PAY.ent=Object.assign({Sobrancelhas:20,Maquiagem:40,Cursos:50},d.cfg.ent||{})}if(d.bio)Object.assign(BIO,d.bio)}
+ if(d.cfg){Object.assign(PAY,d.cfg);PAY.ent=Object.assign({Sobrancelhas:20,Maquiagem:40,Cursos:50},d.cfg.ent||{})}if(d.bio)Object.assign(BIO,d.bio);sinalFixo()}
 async function entrarDona(){if(!FB.auth)return toast('A página ainda não está ligada ao banco de dados');const pv=new FB.F.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
  try{await FB.F.signInWithPopup(FB.auth,pv)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))return FB.F.signInWithRedirect(FB.auth,pv);if(!/popup-closed|cancelled/.test(c))toast('Não foi possível entrar agora')}}
 const QS=new URLSearchParams(location.search),EDITAR=QS.has('editar');
