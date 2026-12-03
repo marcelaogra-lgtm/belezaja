@@ -195,6 +195,7 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover td{background:#fcf4f3}
 #toast.on{opacity:1}
 
 
+.plist{display:grid;gap:10px;margin:12px 0}.pitem{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px;background:#fff}.pitem span{font-size:14.5px}.pact{display:flex;gap:8px;flex-wrap:wrap}.pact button{min-height:40px}
 .tabbar,#sheet{display:none}
 @media(max-width:760px){
 aside nav{display:none}aside{flex-direction:row;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
@@ -208,7 +209,7 @@ aside nav{display:none}aside{flex-direction:row;align-items:center;justify-conte
 #sheetNav{display:grid;gap:2px}#sheetNav a{display:flex;align-items:center;min-height:50px;padding:0 14px;border-radius:14px;color:var(--ink);text-decoration:none;font-weight:500;font-size:16px}#sheetNav a.on{background:var(--blush);color:var(--deeper);font-weight:600}#sheetNav .nsec{display:block;padding:14px 14px 4px;font-size:12.5px;color:var(--mut);letter-spacing:.04em}#sheetNav .nsec:empty{padding:6px 0;border-top:1px solid var(--line);margin:6px 14px 0}
 }
 #login{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:linear-gradient(165deg,#b07a83 0%,#8e5a62 45%,#5f3840 100%)}
-#login[hidden]{display:none}
+#login[hidden]{display:none}.lgout[hidden]{display:none}
 .lgbox{width:100%;max-width:380px;text-align:center;color:#fff}
 .lgic{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);box-shadow:0 18px 40px rgba(40,10,20,.3)}
 #login h1{font:600 46px/1 Poppins,Jost,sans-serif;letter-spacing:-.02em;margin:22px 0 0;color:#fff}#login h1 span{color:#f1c6b6}
@@ -263,7 +264,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
 // Firebase (Google): carregado direto do Google
 const V='13.4.0',B='https://www.gstatic.com/firebasejs/'+V+'/';
 try{const[a,f,u]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);
- window.FBX={initializeApp:a.initializeApp,initializeFirestore:f.initializeFirestore,persistentLocalCache:f.persistentLocalCache,persistentMultipleTabManager:f.persistentMultipleTabManager,memoryLocalCache:f.memoryLocalCache,doc:f.doc,setDoc:f.setDoc,updateDoc:f.updateDoc,deleteField:f.deleteField,onSnapshot:f.onSnapshot,getDoc:f.getDoc,FieldPath:f.FieldPath,getAuth:u.getAuth,GoogleAuthProvider:u.GoogleAuthProvider,signInWithPopup:u.signInWithPopup,signInWithRedirect:u.signInWithRedirect,getRedirectResult:u.getRedirectResult,onAuthStateChanged:u.onAuthStateChanged,signOut:u.signOut}}
+ window.FBX={initializeApp:a.initializeApp,initializeFirestore:f.initializeFirestore,persistentLocalCache:f.persistentLocalCache,persistentMultipleTabManager:f.persistentMultipleTabManager,memoryLocalCache:f.memoryLocalCache,doc:f.doc,setDoc:f.setDoc,updateDoc:f.updateDoc,deleteField:f.deleteField,onSnapshot:f.onSnapshot,getDoc:f.getDoc,FieldPath:f.FieldPath,collection:f.collection,getDocs:f.getDocs,deleteDoc:f.deleteDoc,getAuth:u.getAuth,GoogleAuthProvider:u.GoogleAuthProvider,signInWithPopup:u.signInWithPopup,signInWithRedirect:u.signInWithRedirect,getRedirectResult:u.getRedirectResult,onAuthStateChanged:u.onAuthStateChanged,signOut:u.signOut}}
 catch(e){window.FBX_ERR=e}
 window.dispatchEvent(new Event('fbx'));
 </script>
@@ -317,7 +318,7 @@ function fillMsg(t,a,nome){const first=String(nome||'').trim().split(/\s+/)[0]||
  return String(t||'').replace(/#\{cliente\}/g,first).replace(/#\{nome_completo\}/g,nome||'').replace(/#\{data_horario\}/g,dt).replace(/#\{dia_semana\}/g,a&&a.data?DOWL[parseD(a.data).getDay()]:'').replace(/#\{data_extenso\}/g,a&&a.data?parseD(a.data).getDate()+' de '+MESF[parseD(a.data).getMonth()]:'').replace(/#\{data\}/g,a&&a.data?fmtD(a.data):'').replace(/#\{horario\}/g,a&&a.ini||'').replace(/#\{servico\}/g,a?srvNames(a):'').replace(/#\{valor\}/g,a?brl(a.total):'').replace(/#\{endereco\}/g,CFG.endereco||'').replace(/\[Nome do Cliente\]/g,first).replace(/\[Seu Nome ou Nome da Empresa\]/g,CFG.empresa||'')}
 let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast(msg)}
-function confirmBtn(el,fn,lbl){const o=el.textContent;el.onclick=()=>{if(el.dataset.c){fn()}else{el.dataset.c=1;el.textContent=lbl||'Confirmar exclusão?';setTimeout(()=>{el.dataset.c='';el.textContent=o},4000)}}}
+function confirmBtn(el,fn,lbl){const o=el.textContent;el.onclick=()=>{if(el.dataset.c){fn()}else{el.dataset.c=1;el.textContent=lbl||'Confirmar exclusão?';setTimeout(()=>{el.dataset.c='';el.textContent=o},10000)}}}
 
 /* ---------- dados ---------- */
 const COLS=['clientes','servicos','agendamentos','despesas','mensagens','profissionais','comandas','pacotes','pacotesCli','produtos','movest'];
@@ -347,6 +348,54 @@ async function bulkPut(c,items,prog){items=items.map(o=>{o=clean(o);if(!o.id)o.i
   for(let t=0;t<6;t++){try{await F.setDoc(bRef(c,b),{i:data},{mergeFields:part.map(o=>new F.FieldPath('i',o.id))});break}catch(e){if(t<5&&e&&(e.code==='resource-exhausted'||e.code==='unavailable'||e.code==='deadline-exceeded'))await sleep(900*(t+1));else throw e}}
   done+=part.length;prog&&prog(done,items.length)}
  pubSoon(c)}
+
+/* ---- Pedidos da página com sinal online (InfinitePay) ---- */
+const PED=new Map(),PAG=new Map(),RESV=new Map();let pedOn=false,pedT=0,IPH='';const checando=new Set();
+const RESMIN_APP=+((window.BJ&&BJ.reservaMin)||30);
+const IP_CHECK='https://api.checkout.infinitepay.io/payment_check';
+async function ouvirPedidos(){if(pedOn||!FD)return;pedOn=true;
+ try{const pg=await F.getDoc(F.doc(FD,'publico','pagina'));const c=pg.exists()&&pg.data().cfg;IPH=String((c&&c.infinite)||(window.BJ&&BJ.infinitepay)||'').replace(/^\$/,'').trim()}catch(e){IPH=String((window.BJ&&BJ.infinitepay)||'').replace(/^\$/,'')}
+ const sub=(nome,M)=>F.onSnapshot(F.collection(FD,nome),q=>{M.clear();q.forEach(d=>M.set(d.id,Object.assign({id:d.id},d.data())));clearTimeout(pedT);pedT=setTimeout(processarPedidos,600);sched()},e=>{});
+ sub('pedidos',PED);sub('pagamentos',PAG);sub('reservas',RESV);
+ setInterval(processarPedidos,60000)}
+const pedAberto=p=>p.status==='aguardando'||p.status==='verificar';
+async function checarPagamento(p,pg){if(!IPH||!pg||!pg.transaction_nsu||!pg.slug)return null;
+ try{const r=await fetch(IP_CHECK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handle:IPH,order_nsu:p.order,transaction_nsu:pg.transaction_nsu,slug:pg.slug})});const j=await r.json();return j&&j.success?j:{paid:false}}catch(e){return null}}
+async function processarPedidos(){if(!FD||!USER)return;const agora=Date.now();
+ for(const p of PED.values()){if(!pedAberto(p)||checando.has(p.id))continue;checando.add(p.id);
+  try{const pg=PAG.get(p.order);
+   if(pg){const j=await checarPagamento(p,pg);
+    if(j&&j.paid){await confirmarPedido(p,{valor:(+j.paid_amount||+pg.paid_amount||p.sinal*100)/100,metodo:j.capture_method||pg.capture_method,recibo:pg.receipt_url,nsu:pg.transaction_nsu},true)}
+    else if(j&&!j.paid){await F.setDoc(F.doc(FD,'pedidos',p.id),{status:'verificar'},{mergeFields:['status']})}}
+   else if(+p.criado+RESMIN_APP*60000<agora){await expirarPedido(p,'expirado')}}
+  catch(e){console.warn(e)}finally{checando.delete(p.id)}}
+ // limpa reservas de dias que já passaram
+ const t=today();for(const r of RESV.values()){if(r.data&&r.data<t){F.deleteDoc(F.doc(FD,'reservas',r.id)).catch(()=>{})}}}
+async function confirmarPedido(p,pg,auto){const tel=p.tel?String(p.tel):'';
+ const telF=tel.length===11?`(${tel.slice(0,2)}) ${tel.slice(2,7)}-${tel.slice(7)}`:tel;
+ let c=arr('clientes').find(x=>tel.length>=10&&digits(x.tel).slice(-11)===tel.slice(-11))||arr('clientes').find(x=>norm(x.nome)===norm(p.nome));
+ if(!c)c=await put('clientes',{nome:p.nome||'Cliente da página',tel:telF});
+ const sv=arr('servicos').find(x=>norm(x.nome)===norm(p.servico));
+ const pagos=pg&&pg.valor?[{v:+(+pg.valor).toFixed(2),f:pg.metodo==='credit_card'?'Crédito':'Pix',d:today()}]:[];
+ const obs=[p.obs,'Agendado pela página'+(pg&&pg.valor?` · sinal ${brl(pg.valor)} pago online (InfinitePay${pg.metodo==='credit_card'?', cartão':pg.metodo==='pix'?', Pix':''})`:'')].filter(Boolean).join(' · ');
+ const prof=(arr('profissionais')[0]||{}).id||'';
+ const ag=await put('agendamentos',{clienteId:c.id,clienteNome:c.nome,tel:c.tel||telF,servicos:[{id:sv?sv.id:'',nome:p.servico,preco:+p.preco||0,dur:sv?+sv.dur||0:toMin(p.fim)-toMin(p.ini)}],pagamentos:pagos,total:+p.preco||0,prof,status:'confirmado',data:p.data,ini:p.ini,fim:p.fim,obs,origem:'pagina',pedido:p.order,sinal:pg?{valor:pg.valor||0,recibo:pg.recibo||'',nsu:pg.nsu||'',metodo:pg.metodo||''}:null});
+ await F.setDoc(F.doc(FD,'pedidos',p.id),{status:'confirmado',agendamento:ag.id,confirmadoEm:Date.now(),auto:!!auto},{mergeFields:['status','agendamento','confirmadoEm','auto']});
+ if(p.slot)await F.setDoc(F.doc(FD,'reservas',p.slot),{status:'pago'},{mergeFields:['status']}).catch(()=>{});
+ toast(`${auto?'Novo agendamento pela página':'Pedido confirmado'}: ${p.nome}, ${fmtD(p.data).slice(0,5)} às ${p.ini} ✓`)}
+async function expirarPedido(p,st){await F.setDoc(F.doc(FD,'pedidos',p.id),{status:st},{mergeFields:['status']});
+ const r=p.slot&&RESV.get(p.slot);if(r&&r.order===p.order&&r.status!=='pago')await F.deleteDoc(F.doc(FD,'reservas',p.slot)).catch(()=>{})}
+const PST={aguardando:['Aguardando pagamento','#e3bb3c'],verificar:['Conferir pagamento','#ee8a1e'],confirmado:['Confirmado ✓','#5fbf3a'],expirado:['Não pagou (liberado)','#cdbfc1'],recusado:['Recusado','#d33a43']};
+function pedidosAbertos(){return [...PED.values()].filter(pedAberto).length}
+function openPedidos(){const l=[...PED.values()].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,60);
+ modal('Pedidos da página',`<p class="mut" style="margin-top:-6px">Quando a cliente paga o sinal online, o agendamento entra sozinho na agenda. Aqui você vê todos os pedidos e resolve os que ficaram pendentes.</p>
+ ${!IPH?'<p class="note">O pagamento online ainda não está ligado: falta a InfiniteTag em "Sua Página & Link → Editar horários e página → Serviços e valores".</p>':''}
+ <div class="plist">${l.length?l.map(p=>{const s=PST[p.status]||[p.status,'#ccc'],pg=PAG.get(p.order);return`<div class="pitem"><div><b>${esc(p.nome||'')}</b> <small class="mut">${esc(p.tel||'')}</small><br><span>${esc(p.servico||'')} · ${fmtD(p.data||'')} às ${esc(p.ini||'')}</span><br><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s[1]};margin-right:5px"></i>${s[0]} · sinal ${brl(p.sinal||0)}${pg&&pg.receipt_url?` · <a href="${esc(pg.receipt_url)}" target="_blank" rel="noopener">comprovante</a>`:''}</small>${p.obs?`<br><small class="mut">Obs.: ${esc(p.obs)}</small>`:''}</div>
+  ${pedAberto(p)?`<div class="pact"><button data-pd="ok" data-id="${p.id}" class="pri">Confirmar (recebi o sinal)</button><button data-pd="no" data-id="${p.id}">Liberar horário</button></div>`:''}</div>`}).join(''):'<p class="mut">Nenhum pedido pela página ainda.</p>'}</div>
+ <div class="mfoot"><span></span><button data-close>Fechar</button></div>`,B=>{B.addEventListener('click',async e=>{const b=e.target.closest('[data-pd]');if(!b)return;const p=PED.get(b.dataset.id);if(!p)return;b.disabled=true;
+  if(b.dataset.pd==='ok'){const pg=PAG.get(p.order);await confirmarPedido(p,pg?{valor:(+pg.paid_amount||p.sinal*100)/100,metodo:pg.capture_method,recibo:pg.receipt_url,nsu:pg.transaction_nsu}:{valor:+p.sinal||0,metodo:'pix'},false)}
+  else{await expirarPedido(p,'recusado');toast('Horário liberado')}
+  setTimeout(openPedidos,500)})})}
 /* horários ocupados para a página das clientes (sem nomes, só intervalos) */
 let pbT=0,lastBusy='';
 function pubSoon(c){if(c!=='agendamentos'||!FD)return;clearTimeout(pbT);pbT=setTimeout(pubBusy,2500)}
@@ -359,7 +408,7 @@ async function entrar(){const pv=new F.GoogleAuthProvider();pv.setCustomParamete
  try{await F.signInWithPopup(FA,pv)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))return F.signInWithRedirect(FA,pv);$('#lgMsg').textContent=/popup-closed|cancelled/.test(c)?'':c.includes('unauthorized-domain')?'Este endereço ainda não foi liberado no Firebase (Domínios autorizados).':'Não foi possível entrar agora. Tente de novo.'}}
 function sair(){if(FA)F.signOut(FA).then(()=>location.reload())}
 function listen(){if(listening)return;listening=true;let pend=0;const t=setTimeout(()=>{if(pend>0)setMode('lento')},12000);
- const done=()=>{if(--pend===0){clearTimeout(t);setMode('nuvem');if(view==='agenda')setTimeout(scrollNow,50);setTimeout(autoBaixa,800);setTimeout(pubBusy,2000)}};
+ const done=()=>{if(--pend===0){clearTimeout(t);setMode('nuvem');if(view==='agenda')setTimeout(scrollNow,50);setTimeout(autoBaixa,800);setTimeout(pubBusy,2000);setTimeout(ouvirPedidos,1200)}};
  COLS.forEach(c=>{for(let b=0;b<nb(c);b++){pend++;let first=true,known=new Set();
   F.onSnapshot(bRef(c,b),{includeMetadataChanges:false},s=>{const m=(s.exists()&&s.data().i)||{};known.forEach(id=>{if(!(id in m))D[c].delete(id)});known=new Set(Object.keys(m));for(const id in m)D[c].set(id,Object.assign({},m[id],{id}));
    if(first&&!s.metadata.fromCache){first=false;done()}sched()},e=>{if(first){first=false;done()}toast(errMsg(e))})}});
@@ -417,7 +466,7 @@ V.agenda=()=>{if(A.mode==='mes')return V.mes();
  const dayA=ap.filter(a=>a.data===d0&&ativo(a)&&a.tipo!=='bloqueio');
  const longD=parseD(d0).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  return`<div class="head"><div><p class="mut">${d0===t?'Hoje':'Agenda'}</p><h1>${A.mode==='dia'?esc(longD.charAt(0).toUpperCase()+longD.slice(1)):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}</h1></div>
- <div class="acts"><button data-act="lembretes">🔔 Lembretes de amanhã${(()=>{const n=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button class="pri" data-act="novo">+ Agendar</button></div></div>
+ <div class="acts"><button data-act="pedidos">🌐 Pedidos online${(()=>{const n=pedidosAbertos();return n?` <b class="lbadge">${n}</b>`:''})()}</button><button data-act="lembretes">🔔 Lembretes de amanhã${(()=>{const n=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button class="pri" data-act="novo">+ Agendar</button></div></div>
  <div class="bar"><div class="seg"><button data-act="mode" data-v="dia" class="${A.mode==='dia'?'on':''}">Dia</button><button data-act="mode" data-v="semana" class="${A.mode==='semana'?'on':''}">Semana</button><button data-act="mode" data-v="mes">Mês</button></div>
  <button data-act="nav" data-v="-1" aria-label="Anterior">‹</button>
  <div class="days">${wk.map(d=>`<button data-act="day" data-v="${d}" class="${d===d0&&A.mode==='dia'?'on':''} ${d===t?'hj':''}"><small>${DOW[parseD(d).getDay()]}</small>${fmtD(d).slice(0,5)}</button>`).join('')}</div>
@@ -698,7 +747,7 @@ const H={mode:v=>{A.mode=v;render()},nav:v=>{if(A.mode==='mes'){const d=parseD(A
  srv:v=>openServico(D.servicos.get(v)),novosrv:()=>openServico({}),msg:v=>openMsg(D.mensagens.get(v)),novamsg:()=>openMsg({}),
  desp:v=>openDesp(D.despesas.get(v)),novadesp:()=>openDesp({}),dso:v=>{D2.so=v==='1';render()},dpaga:v=>{const x=D.despesas.get(v);x&&put('despesas',Object.assign({},x,{paga:!x.paga}))},
  prof:v=>openProf(D.profissionais.get(v)),novoprof:()=>openProf({}),rper:v=>{R.per=v;render()},
- bkcopy:()=>{const o={cfg:CFG,data:today()};COLS.forEach(c=>o[c]=arr(c));copy(JSON.stringify(o),'Backup copiado: cole num arquivo de texto e guarde')},bkrest:openRestore,sair};
+ bkcopy:()=>{const o={cfg:CFG,data:today()};COLS.forEach(c=>o[c]=arr(c));copy(JSON.stringify(o),'Backup copiado: cole num arquivo de texto e guarde')},bkrest:openRestore,sair,pedidos:openPedidos};
 $('#main').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=H[b.dataset.act];if(f){e.stopPropagation();f(b.dataset.v,b,e)}});
 $('#main').addEventListener('input',e=>{if(e.target.id==='cliQ'){C.q=e.target.value;C.page=0;sched()}});
 $('#main').addEventListener('change',e=>{const t=e.target,v=t.value;switch(t.id){case'agData':if(v){A.date=v;render()}break;case'agProf':A.prof=v;render();break;case'anivMes':C.mes=v;render();break;case'cliMsg':C.msg[C.tab]=v;render();break;case'dMes':D2.mes=v;render();break;case'rDe':R.de=v;render();break;case'rAte':R.ate=v;render();break;case'rAno':R.ano=v;render();break;case'srvCat':S2.cat=v;render();break}});
