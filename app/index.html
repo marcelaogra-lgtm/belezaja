@@ -427,7 +427,7 @@ let pbT=0,lastBusy='';
 function pubSoon(c){if(!FD)return;if(c==='servicos'){clearTimeout(psT);psT=setTimeout(pubSrv,2500);return}if(c!=='agendamentos')return;clearTimeout(pbT);pbT=setTimeout(pubBusy,2500)}
 /* serviços da página das clientes = serviços do BelezaJá (categorias Sobrancelhas, Maquiagem e Cursos) */
 let psT=0,lastSrv='';const CATS_PAG=['Sobrancelhas','Maquiagem','Cursos'];
-function pubSrv(){if(!FD||!USER)return;const l=arr('servicos').filter(s=>s.online!==false&&CATS_PAG.includes(String(s.cat||'').trim())&&String(s.nome||'').trim())
+function pubSrv(){if(!FD||!USER)return;const l=arr('servicos').filter(s=>s.online!==false&&s.ativo!==false&&CATS_PAG.includes(String(s.cat||'').trim())&&String(s.nome||'').trim())
  .sort((x,y)=>CATS_PAG.indexOf(x.cat.trim())-CATS_PAG.indexOf(y.cat.trim())||(+x.preco||0)-(+y.preco||0)||String(x.nome).localeCompare(String(y.nome)))
  .map(s=>({n:String(s.nome).trim(),c:String(s.cat).trim(),d:+s.dur||30,p:+s.preco||0}));
  if(!l.length)return;const j=JSON.stringify(l);if(j===lastSrv)return;lastSrv=j;F.setDoc(F.doc(FD,'publico','pagina'),{srv:l},{mergeFields:['srv']}).catch(()=>{lastSrv=''})}
