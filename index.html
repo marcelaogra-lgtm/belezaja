@@ -87,6 +87,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:12p
 .sinal b{color:var(--deeper)}.sinal .pix{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .sinal .pix code{font:600 15px Jost,sans-serif;background:#fff;border:1px dashed var(--rose);border-radius:10px;padding:8px 12px}
 .sinal .pix button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 14px;color:var(--deep)}
+.espb{display:block;width:100%;margin:14px 0 0;padding:14px 16px;border:1px dashed var(--line);border-radius:16px;background:#fff;color:var(--deep);font:500 15px Jost,sans-serif;text-align:center;cursor:pointer}.espb b{font-weight:600}.espf{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}.espf h3{margin:0 0 4px;font:600 17px Jost,sans-serif;color:var(--deep)}.espf p{margin:0 0 12px;color:var(--mut);font-size:14px}.espf select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit}.espf .go{margin-top:6px}.espok{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;color:var(--ink)}.espok b{display:block;color:var(--deep);font-size:17px;margin-bottom:4px}
 .alt{display:block;text-align:center;margin:12px 0 0;color:var(--deep);font-weight:500;text-decoration:underline;min-height:40px;line-height:40px}
 .alt[hidden]{display:none}
 body:has(#pagto:not([hidden])) .wafab,:has(#adm:not([hidden])) .wafab{display:none}
@@ -199,7 +200,7 @@ body:not([data-v=bio]) #bio{display:none}
  <h2><span class="n">1</span>Serviço</h2>
  <div class="cats" id="cats"></div>
  <div class="srv" id="srv"></div>
- <section id="sDia" hidden><h2><span class="n">2</span>Dia</h2><div class="days" id="days"></div><p class="hint" id="dHint"></p></section>
+ <section id="sDia" hidden><h2><span class="n">2</span>Dia</h2><div class="days" id="days"></div><p class="hint" id="dHint"></p><div id="espBox"></div></section>
  <section id="sHora" hidden><h2><span class="n">3</span>Horário <small id="durL"></small></h2><div class="times" id="times"></div><p class="hint">Estes são os meus horários livres. Ao pagar o sinal, o horário fica reservado para você.</p></section>
  <section id="sDados" hidden><h2><span class="n">4</span>Seus dados</h2>
   <label><span>Seu nome</span><input id="nome" autocomplete="name" placeholder="Como posso te chamar?"></label>
@@ -292,6 +293,7 @@ function render(){
  if(st.s!==null){const c=SRV[st.s].c,ds=nextDays(45).filter(k=>free(k,c,SRV[st.s].d).length);if(st.d&&!ds.includes(st.d)){st.d=null;st.t=null}
   $('#days').innerHTML=ds.length?ds.map(k=>{const d=dOf(k);return`<button data-d="${k}" class="${st.d===k?'on':''}" aria-label="${DOWL[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${pad(d.getMonth()+1)}</small></button>`}).join(''):'';
   $('#dHint').innerHTML=ds.length?'':`<span class="note" style="display:block">No momento não tenho horário livre para este serviço. <a href="https://wa.me/${WHATS}?text=${encodeURIComponent('Olá, Marcela! Gostaria de saber se você tem horário para '+SRV[st.s].n+'.')}" target="_blank" rel="noopener">Me chame no WhatsApp</a> que eu vejo a possibilidade de um encaixe.</span>`}
+ espRender();
  $('#sHora').hidden=!st.d;
  if(st.d){const s=SRV[st.s];$('#durL').textContent='duração '+dur(s.d);const sl=free(st.d,s.c,s.d);if(st.t&&!sl.includes(st.t))st.t=null;
   $('#times').innerHTML=sl.map(t=>`<button data-t="${t}" class="${st.t===t?'on':''}">${t}</button>`).join('')}
@@ -324,10 +326,36 @@ function resumo(){const s=SRV[st.s],d=dOf(st.d);const dt=`${DOW[d.getDay()]}, ${
  else{go.textContent='Pedir horário pelo WhatsApp';go.setAttribute('target','_blank');wa.hidden=true}}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),s=e.target.closest('[data-s]'),d=e.target.closest('[data-d]'),t=e.target.closest('[data-t]');
  if(c){st.cat=c.dataset.c;render()}
- if(s&&!s.closest('#adm')){st.s=+s.dataset.s;st.t=null;render();$('#sDia').scrollIntoView({behavior:'smooth',block:'start'})}
+ if(s&&!s.closest('#adm')){st.s=+s.dataset.s;st.t=null;if(st.esp==='form')st.esp='';render();$('#sDia').scrollIntoView({behavior:'smooth',block:'start'})}
  if(d&&!d.closest('#adm')){st.d=d.dataset.d;st.t=null;render();$('#sHora').scrollIntoView({behavior:'smooth',block:'start'})}
  if(t&&!t.closest('#adm')){st.t=t.dataset.t;render();$('#sDados').scrollIntoView({behavior:'smooth',block:'start'})}});
 ['nome','obs','tel'].forEach(id=>$('#'+id).addEventListener('input',resumo));
+/* ---- lista de espera ---- */
+function espRender(){const b=$('#espBox');if(!b)return;if(st.s===null){b.innerHTML='';b.dataset.k='';return}
+ const k=(st.esp||'')+'|'+st.s;if(b.dataset.k===k)return;b.dataset.k=k;const s=SRV[st.s];
+ if(st.esp==='ok'){b.innerHTML=`<div class="espok"><b>Prontinho, você está na lista de espera 💕</b>Se abrir um horário no dia que você escolheu, eu te chamo no WhatsApp.</div>`;return}
+ if(st.esp!=='form'){b.innerHTML=`<button type="button" class="espb" data-esp="abrir">Não achou o dia que queria? <b>Entre na lista de espera</b></button>`;return}
+ const t=ymd(new Date());
+ b.innerHTML=`<div class="espf"><h3>Lista de espera</h3><p>Me diga o dia que você queria para <b>${esc(s.n)}</b>. Se alguém desmarcar, eu te chamo no WhatsApp.</p>
+  <label><span>Dia que você queria</span><input type="date" id="eData" min="${t}" value="${st.d||''}"></label>
+  <label><span>Melhor período</span><select id="ePer"><option value="qualquer">Qualquer horário</option><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="noite">Noite</option></select></label>
+  <label><span>Seu nome</span><input id="eNome" autocomplete="name" placeholder="Como posso te chamar?" value="${esc(($('#nome')||{}).value||'')}"></label>
+  <label><span>Seu WhatsApp</span><input id="eTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(34) 99999-9999" value="${esc(($('#tel')||{}).value||'')}"></label>
+  <button type="button" class="go" data-esp="enviar">Entrar na lista de espera</button>
+  <a class="alt" data-esp="fechar" href="#" role="button">Cancelar</a></div>`}
+async function espEnviar(btn){const s=SRV[st.s],data=$('#eData').value,nome=$('#eNome').value.trim(),tel=$('#eTel').value.replace(/\D/g,'').slice(-11),per=$('#ePer').value;
+ if(!data||data<ymd(new Date()))return toast('Escolha o dia que você queria');if(nome.length<2)return toast('Escreva o seu nome');if(tel.length<10)return toast('Confira o seu WhatsApp com DDD');
+ if(!FB.db)return toast('Não consegui enviar agora. Me chame no WhatsApp, por favor.');
+ btn.disabled=true;btn.textContent='Enviando…';
+ try{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  await FB.F.setDoc(FB.F.doc(FB.db,'espera',id),{servico:String(s.n).slice(0,120),cat:String(s.c||'').slice(0,40),data,periodo:per,nome:nome.slice(0,80),tel,criado:Date.now()});
+  st.esp='ok';espRender()}
+ catch(e){console.warn(e);btn.disabled=false;btn.textContent='Entrar na lista de espera';toast('Não consegui enviar agora. Me chame no WhatsApp, por favor.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-esp]');if(!b)return;e.preventDefault();const k=b.dataset.esp;
+ if(k==='abrir'){st.esp='form';espRender();const i=$('#eData');if(i)i.focus()}
+ if(k==='fechar'){st.esp='';espRender()}
+ if(k==='enviar')espEnviar(b)});
+
 /* ---- modo Marcela ---- */
 const TY={t:'Todos',m:'Maquiagem',s:'Sobrancelha'},NX={'':'t',t:'m',m:'s',s:''};
 const ad={d:ymd(new Date()),dirty:false,dona:false,on:false};
