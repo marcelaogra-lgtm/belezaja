@@ -86,6 +86,17 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:12p
 .sinal b{color:var(--deeper)}.sinal .pix{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .sinal .pix code{font:600 15px Jost,sans-serif;background:#fff;border:1px dashed var(--rose);border-radius:10px;padding:8px 12px}
 .sinal .pix button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 14px;color:var(--deep)}
+.alt{display:block;text-align:center;margin:12px 0 0;color:var(--deep);font-weight:500;text-decoration:underline;min-height:40px;line-height:40px}
+.alt[hidden]{display:none}
+body:has(#pagto:not([hidden])) .wafab{display:none}
+#pagto{padding:8px 0 30px}#pagto[hidden]{display:none}
+.okbox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 20px;box-shadow:0 10px 30px rgba(110,60,68,.08);text-align:center}
+.okbox .okic{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:var(--rg);color:#fff;font-size:30px}
+.okbox h1{font-size:34px;margin:0 0 6px}.okbox p{color:var(--mut);margin:6px 0}
+.okbox .resumo{text-align:left;margin:16px 0}.okbox .go{margin-top:14px}
+.okbox.wait .okic{background:#f4e4e2;color:var(--deep)}
+.spin{width:28px;height:28px;border:3px solid #f1d9d6;border-top-color:var(--deep);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto}@keyframes sp{to{transform:rotate(360deg)}}
+.go[data-busy="1"]{opacity:.6;pointer-events:none}
 .aceite{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:14.5px;color:var(--ink)}.aceite input{width:22px;min-height:22px;height:22px;margin:1px 0 0;accent-color:var(--deep);flex:none}.aceite span{margin:0;color:var(--ink);font-size:14.5px}
 .cfgE{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.cfgE .row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;margin-bottom:6px}.cfgE input{min-height:42px}
 .note{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:16px;color:var(--mut);text-align:center}
@@ -179,6 +190,7 @@ body:not([data-v=bio]) #bio{display:none}
   <button class="pub" id="pub" disabled>Publicar alterações</button>
   <p class="fine">Depois de publicar, a página das clientes atualiza na hora. Quando confirmar um pedido no WhatsApp, volte aqui e feche aquele horário.</p>
  </section>
+ <div id="pagto" hidden></div>
  <div id="cli">
  <button type="button" class="back" id="toBio">← Voltar para o início</button>
  <h1>Olá! Que bom te ver por aqui.</h1>
@@ -190,18 +202,20 @@ body:not([data-v=bio]) #bio{display:none}
  <section id="sHora" hidden><h2><span class="n">3</span>Horário <small id="durL"></small></h2><div class="times" id="times"></div><p class="hint">Estes são os horários livres que separei. A confirmação final é pelo WhatsApp.</p></section>
  <section id="sDados" hidden><h2><span class="n">4</span>Seus dados</h2>
   <label><span>Seu nome</span><input id="nome" autocomplete="name" placeholder="Como posso te chamar?"></label>
+  <label><span>Seu WhatsApp</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(34) 99999-9999"></label>
   <label><span>Observação (opcional)</span><textarea id="obs" rows="2" placeholder="Ex.: horário do evento, alergias, referência de make"></textarea></label>
   <div class="resumo" id="res"></div>
   <div id="sinal"></div>
   <a class="go" id="go" target="_blank" rel="noopener" aria-disabled="true">Pedir horário pelo WhatsApp</a>
   <p class="fine" id="fine">Ao tocar, o WhatsApp abre com a mensagem pronta. É só enviar.</p>
+  <a class="alt" id="goWa" target="_blank" rel="noopener" hidden>Prefiro combinar pelo WhatsApp</a>
  </section>
  </div>
 </main>
 <div id="toast" role="status"></div>
 <a class="wafab" href="https://wa.me/5534996841164?text=Ol%C3%A1%2C%20Marcela!%20Vim%20pela%20sua%20p%C3%A1gina%20de%20agendamento." target="_blank" rel="noopener" aria-label="Falar com a Marcela no WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/><circle cx="8.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="12" cy="11.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/></svg>WhatsApp</a>
 <footer>
- <p><b>Endereço</b><br>Avenida Francisco Ribeiro, 1815, Segismundo Pereira<br>Uberlândia, MG, 38408-186</p>
+ <p><b>Endereço</b><br>Avenida Francisco Ribeiro, 1815, Segismundo Pereira<br>Uberlândia, MG, 38408-353</p>
  <p style="margin-top:10px">WhatsApp <a class="wl" href="https://wa.me/5534996841164?text=Ol%C3%A1%2C%20Marcela!%20Vim%20pela%20sua%20p%C3%A1gina%20de%20agendamento." target="_blank" rel="noopener">(34) 99684-1164</a></p>
  <p style="margin-top:10px">Instagram <a href="https://www.instagram.com/marcela_makeup__/" target="_blank" rel="noopener">@marcela_makeup__</a></p>
  <p style="margin-top:14px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:7px">Agendamento por <span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#8e5a62"><svg width="14" height="14" viewBox="0 0 48 48" aria-hidden="true"><path d="M22 6 C23.6 18 27 21.4 39 23 C27 24.6 23.6 28 22 40 C20.4 28 17 24.6 5 23 C17 21.4 20.4 18 22 6 Z" fill="#ffffff"/></svg></span><b style="font-family:Poppins,Jost,sans-serif;font-weight:600;color:#6f4249">Beleza<span style="color:#b8787f">Já</span></b></p>
@@ -213,7 +227,7 @@ body:not([data-v=bio]) #bio{display:none}
 // Firebase (Google): carregado direto do Google
 const V='13.4.0',B='https://www.gstatic.com/firebasejs/'+V+'/';
 try{const[a,f,u]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);
- window.FBX={initializeApp:a.initializeApp,initializeFirestore:f.initializeFirestore,persistentLocalCache:f.persistentLocalCache,persistentMultipleTabManager:f.persistentMultipleTabManager,memoryLocalCache:f.memoryLocalCache,doc:f.doc,setDoc:f.setDoc,updateDoc:f.updateDoc,deleteField:f.deleteField,onSnapshot:f.onSnapshot,getDoc:f.getDoc,FieldPath:f.FieldPath,getAuth:u.getAuth,GoogleAuthProvider:u.GoogleAuthProvider,signInWithPopup:u.signInWithPopup,signInWithRedirect:u.signInWithRedirect,getRedirectResult:u.getRedirectResult,onAuthStateChanged:u.onAuthStateChanged,signOut:u.signOut}}
+ window.FBX={initializeApp:a.initializeApp,initializeFirestore:f.initializeFirestore,persistentLocalCache:f.persistentLocalCache,persistentMultipleTabManager:f.persistentMultipleTabManager,memoryLocalCache:f.memoryLocalCache,doc:f.doc,setDoc:f.setDoc,updateDoc:f.updateDoc,deleteField:f.deleteField,onSnapshot:f.onSnapshot,getDoc:f.getDoc,FieldPath:f.FieldPath,collection:f.collection,getDocs:f.getDocs,getAuth:u.getAuth,GoogleAuthProvider:u.GoogleAuthProvider,signInWithPopup:u.signInWithPopup,signInWithRedirect:u.signInWithRedirect,getRedirectResult:u.getRedirectResult,onAuthStateChanged:u.onAuthStateChanged,signOut:u.signOut}}
 catch(e){window.FBX_ERR=e}
 window.dispatchEvent(new Event('fbx'));
 </script>
@@ -261,7 +275,9 @@ const PAY=Object.assign({pix:'34996841164',pixNome:'Marcela Santos',ent:{Sobranc
 const CATS=['Sobrancelhas','Maquiagem','Cursos'];
 const catOk=(ty,c)=>ty==='t'||(ty==='m'&&c!=='Sobrancelhas')||(ty==='s'&&c==='Sobrancelhas');
 const nowLim=()=>{const n=new Date();return{h:ymd(n),m:n.getHours()*60+n.getMinutes()+30}};
-const busyOf=d=>((DATA.ocupado||{})[d]||[]).map(x=>String(x).split('-').map(Number));
+const digits=v=>String(v||'').replace(/\D/g,'');
+const RESMIN=+((window.BJ&&BJ.reservaMin)||30);
+const busyOf=d=>((DATA.ocupado||{})[d]||[]).map(x=>String(x).split('-').map(Number)).concat((DATA.reservas||[]).filter(r=>r.data===d&&(r.status==='pago'||(r.status==='aguardando'&&+r.expira>Date.now()))).map(r=>[toMin(r.ini),toMin(r.fim)]));
 const isBusy=(d,t,du)=>{const m=toMin(t),e=m+(+du||30);return busyOf(d).some(([i,f])=>m<f&&e>i)};
 function free(d,c,du){const o=DATA.s[d]||{},L=nowLim();if(d<=L.h)return[];return Object.keys(o).filter(t=>catOk(o[t],c)&&!isBusy(d,t,du)).sort()} // só a partir de amanhã
 const nextDays=n=>{const out=[],t=new Date();for(let i=0;i<n;i++)out.push(ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+i)));return out};
@@ -285,23 +301,31 @@ function resumo(){const s=SRV[st.s],d=dOf(st.d);const dt=`${DOW[d.getDay()]}, ${
  $('#res').innerHTML=`<div><span>Serviço</span><b>${esc(s.n)}</b></div><div><span>Dia</span><b>${dt}</b></div><div><span>Horário</span><b>${st.t}</b></div><div><span>Valor</span><b>${p?brl(p):'Sob consulta'}</b></div>${en?`<div><span>Sinal via Pix</span><b>${brl(en)}</b></div><div><span>Restante</span><b>no dia do atendimento</b></div>`:''}`;
  const sb=$('#sinal');
  if(en){if(!sb.dataset.k||sb.dataset.k!==st.s+'|'+en){sb.dataset.k=st.s+'|'+en;
-  sb.innerHTML=`<div class="sinal">Para confirmar seu agendamento, peço um <b>sinal de ${brl(en)} via Pix</b> (não reembolsável), e o restante é pago no dia do atendimento via Pix, dinheiro ou cartão de débito ou crédito (com taxa).
+  sb.innerHTML=payOn()?`<div class="sinal">Para garantir seu horário, pague agora o <b>sinal de ${brl(en)}</b> (não reembolsável) por <b>Pix ou cartão</b>. O restante é pago no dia do atendimento via Pix, dinheiro ou cartão de débito ou crédito (com taxa).
+  <p style="margin:10px 0 0;font-size:14px">💖 Ao tocar em pagar, <b>seu horário fica reservado por ${RESMIN} minutos</b>. Assim que o pagamento é aprovado, o agendamento é <b>confirmado na hora</b>, sem precisar mandar comprovante.</p></div>
+  <label class="aceite"><input type="checkbox" id="aceite"><span>Li e concordo: o sinal de ${brl(en)} não é reembolsável.</span></label>`
+  :`<div class="sinal">Para confirmar seu agendamento, peço um <b>sinal de ${brl(en)} via Pix</b> (não reembolsável), e o restante é pago no dia do atendimento via Pix, dinheiro ou cartão de débito ou crédito (com taxa).
   <div class="pix"><code>Pix: ${esc(PAY.pix)} · ${esc(PAY.pixNome)}</code><button type="button" id="cpPix">Copiar chave Pix</button></div>
   <p style="margin:10px 0 0;font-size:14px">💖 <b>Seu horário fica garantido assim que eu receber o comprovante do sinal.</b> Até lá ele fica só reservado e, sem o sinal, volta a ficar disponível para outras clientes. É só mandar o comprovante na mesma conversa do pedido.</p></div>
   <label class="aceite"><input type="checkbox" id="aceite"><span>Li e concordo: o sinal de ${brl(en)} não é reembolsável e meu horário só fica garantido depois dele.</span></label>`;
-  $('#cpPix').onclick=()=>copyTxt(PAY.pix,'Chave Pix copiada');$('#aceite').onchange=resumo}}
+  const cp=$('#cpPix');if(cp)cp.onclick=()=>copyTxt(PAY.pix,'Chave Pix copiada');$('#aceite').onchange=resumo}}
  else{sb.innerHTML='';sb.dataset.k=''}
  const nome=$('#nome').value.trim(),obs=$('#obs').value.trim(),go=$('#go'),ac=!en||($('#aceite')&&$('#aceite').checked);
- const txt=`Olá, Marcela! Gostaria de agendar:\n\n✨ Serviço: ${s.n}${p?' ('+brl(p)+')':''}\n📅 Dia: ${dt}\n🕐 Horário: ${st.t}\n👤 Nome: ${nome||'-'}${obs?'\n📝 Obs.: '+obs:''}${en?`\n\n💰 Sinal: ${brl(en)} via Pix (envio o comprovante aqui)\n💳 Restante: no dia do atendimento\n✅ Estou ciente de que o sinal não é reembolsável e de que o horário só fica garantido após o sinal.`:''}\n\nPedido feito pela página de agendamento.`;
+ const txt=`Olá, Marcela! Gostaria de agendar:\n\n✨ Serviço: ${s.n}${p?' ('+brl(p)+')':''}\n📅 Dia: ${dt}\n🕐 Horário: ${st.t}\n👤 Nome: ${nome||'-'}${$('#tel').value.trim()?'\n📱 WhatsApp: '+$('#tel').value.trim():''}${obs?'\n📝 Obs.: '+obs:''}${en?`\n\n💰 Sinal: ${brl(en)} via Pix (envio o comprovante aqui)\n💳 Restante: no dia do atendimento\n✅ Estou ciente de que o sinal não é reembolsável e de que o horário só fica garantido após o sinal.`:''}\n\nPedido feito pela página de agendamento.`;
  const ok=!!WHATS&&nome.length>=2&&ac;go.setAttribute('aria-disabled',ok?'false':'true');
  if(WHATS)go.href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(txt);else go.removeAttribute('href');
- $('#fine').textContent=!WHATS?'O número de WhatsApp ainda não foi configurado.':nome.length<2?'Digite seu nome para enviar o pedido.':!ac?'Marque que leu sobre o sinal para enviar o pedido.':'Ao tocar, o WhatsApp abre com a mensagem pronta. Envie e mande o comprovante do Pix para garantir seu horário.'}
+ $('#fine').textContent=!WHATS?'O número de WhatsApp ainda não foi configurado.':nome.length<2?'Digite seu nome para enviar o pedido.':!ac?'Marque que leu sobre o sinal para enviar o pedido.':'Ao tocar, o WhatsApp abre com a mensagem pronta. Envie e mande o comprovante do Pix para garantir seu horário.';
+ const wa=$('#goWa');
+ if(en&&payOn()){const tl=digits($('#tel').value);const ok2=nome.length>=2&&tl.length>=10&&ac;go.removeAttribute('href');go.removeAttribute('target');go.textContent=`Pagar sinal de ${brl(en)} e agendar`;go.setAttribute('aria-disabled',ok2?'false':'true');
+  $('#fine').textContent=nome.length<2?'Digite seu nome para continuar.':tl.length<10?'Digite seu WhatsApp com DDD.':!ac?'Marque que leu sobre o sinal para continuar.':'Você vai para a página segura da InfinitePay e depois volta para cá com tudo confirmado.';
+  wa.hidden=!WHATS;if(WHATS)wa.href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(txt)}
+ else{go.textContent='Pedir horário pelo WhatsApp';go.setAttribute('target','_blank');wa.hidden=true}}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),s=e.target.closest('[data-s]'),d=e.target.closest('[data-d]'),t=e.target.closest('[data-t]');
  if(c){st.cat=c.dataset.c;render()}
  if(s&&!s.closest('#adm')){st.s=+s.dataset.s;st.t=null;render();$('#sDia').scrollIntoView({behavior:'smooth',block:'start'})}
  if(d&&!d.closest('#adm')){st.d=d.dataset.d;st.t=null;render();$('#sHora').scrollIntoView({behavior:'smooth',block:'start'})}
  if(t&&!t.closest('#adm')){st.t=t.dataset.t;render();$('#sDados').scrollIntoView({behavior:'smooth',block:'start'})}});
-['nome','obs'].forEach(id=>$('#'+id).addEventListener('input',resumo));
+['nome','obs','tel'].forEach(id=>$('#'+id).addEventListener('input',resumo));
 /* ---- modo Marcela ---- */
 const TY={t:'Todos',m:'Maquiagem',s:'Sobrancelha'},NX={'':'t',t:'m',m:'s',s:''};
 const ad={d:ymd(new Date()),dirty:false,dona:false,on:false};
@@ -316,7 +340,7 @@ function aRender(){const ds=nextDays(46).slice(1);if(ad.d<=ymd(new Date()))ad.d=
  $('#aSum').textContent=`${tot} horário${tot===1?'':'s'} livre${tot===1?'':'s'} nos próximos dias${ad.dirty?'. Há alterações ainda não publicadas':''}.`;
  vRender();
  $('#pub').disabled=!ad.dirty}
-function cfgRender(){const b=$('#aCfg');if(b.contains(document.activeElement))return;b.innerHTML=CATS.map(c=>`<div class="row"><span>Entrada para ${c}</span><input data-ent="${c}" type="number" min="0" step="0.01" inputmode="decimal" value="${+PAY.ent[c]||0}" aria-label="Entrada ${c}"></div>`).join('')+`<div class="row"><span>Chave Pix</span><input data-pay="pix" value="${esc(PAY.pix)}" style="grid-column:2"></div><div class="row"><span>Nome no Pix</span><input data-pay="pixNome" value="${esc(PAY.pixNome)}"></div>`}
+function cfgRender(){const b=$('#aCfg');if(b.contains(document.activeElement))return;b.innerHTML=CATS.map(c=>`<div class="row"><span>Entrada para ${c}</span><input data-ent="${c}" type="number" min="0" step="0.01" inputmode="decimal" value="${+PAY.ent[c]||0}" aria-label="Entrada ${c}"></div>`).join('')+`<div class="row"><span>Chave Pix</span><input data-pay="pix" value="${esc(PAY.pix)}" style="grid-column:2"></div><div class="row"><span>Nome no Pix</span><input data-pay="pixNome" value="${esc(PAY.pixNome)}"></div><div class="row"><span>InfiniteTag (sinal online)</span><input data-pay="infinite" value="${esc(PAY.infinite||'')}" placeholder="sem o $; vazio = só Pix manual"></div>`}
 function vRender(){cfgRender();const box=$('#aSrv');if(box.contains(document.activeElement))return;
  box.innerHTML=SRV.map((x,i)=>`<div class="sv"><input data-i="${i}" data-k="n" value="${esc(x.n)}" aria-label="Nome do serviço"><select data-i="${i}" data-k="c" aria-label="Categoria">${CATS.map(c=>`<option${c===x.c?' selected':''}>${c}</option>`).join('')}</select><label class="mini"><span>Min</span><input data-i="${i}" data-k="d" type="number" min="5" step="5" value="${x.d}"></label><label class="mini"><span>R$</span><input data-i="${i}" data-k="p" type="number" min="0" step="0.01" inputmode="decimal" value="${x.p}"></label><button data-del="${i}" aria-label="Remover ${esc(x.n)}">×</button></div>`).join('')}
 $('#aCfg').addEventListener('input',e=>{const el=e.target;if(el.dataset.ent)PAY.ent[el.dataset.ent]=+el.value||0;else if(el.dataset.pay)PAY[el.dataset.pay]=el.value.trim();ad.dirty=true;$('#pub').disabled=false;$('#aSum').textContent='Há alterações ainda não publicadas.'});
@@ -330,7 +354,7 @@ function setMode(on){ad.on=on;if(on)document.body.dataset.v='agendar';$('#adm').
 
 /* ---- página de bio ---- */
 const TEMAS={rosa:{n:'Rosa seco',bg:'linear-gradient(170deg,#c08a92 0%,#9a6670 40%,#74444d 100%)'},rose:{n:'Rosé claro',bg:'linear-gradient(170deg,#f8e9e5 0%,#ecc9c4 55%,#d6a5a4 100%)',lt:1},nude:{n:'Nude',bg:'linear-gradient(170deg,#f7eee6 0%,#e9d2bf 55%,#cfab8f 100%)',lt:1},vinho:{n:'Vinho',bg:'linear-gradient(170deg,#8c4d5a 0%,#64323e 55%,#43212a 100%)'}};
-const BIO=Object.assign({foto:'',nome:'Marcela Santos',sub:'Maquiagem & Sobrancelhas',frase:'Maquiagem e design de sobrancelhas em Uberlândia, num espaço pensado para o seu conforto e bem-estar.',insta:'marcela_makeup__',end:'Avenida Francisco Ribeiro, 1815, Segismundo Pereira, Uberlândia, MG, 38408-186',tema:'rosa',link:''},DATA.bio||{});
+const BIO=Object.assign({foto:'',nome:'Marcela Santos',sub:'Maquiagem & Sobrancelhas',frase:'Maquiagem e design de sobrancelhas em Uberlândia, num espaço pensado para o seu conforto e bem-estar.',insta:'marcela_makeup__',end:'Avenida Francisco Ribeiro, 1815, Segismundo Pereira, Uberlândia, MG, 38408-353',tema:'rosa',link:''},DATA.bio||{});
 const siteUrl=()=>BIO.link||(window.BJ&&BJ.site)||location.href.split(/[?#]/)[0];
 const SPK='<path d="M22 6 C23.6 18 27 21.4 39 23 C27 24.6 23.6 28 22 40 C20.4 28 17 24.6 5 23 C17 21.4 20.4 18 22 6 Z"/>';
 const BI={cal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" fill="currentColor" stroke="none"/></svg>',
@@ -384,6 +408,52 @@ $('#pub').onclick=async()=>{const b=$('#pub');if(!FB.db||!FB.user)return toast('
  try{await FB.F.setDoc(FB.F.doc(FB.db,'publico','pagina'),JSON.parse(JSON.stringify({s:DATA.s,srv:SRV,cfg:PAY,bio:BIO})),{mergeFields:['s','srv','cfg','bio']});ad.dirty=false;toast('Alterações publicadas')}
  catch(e){toast(e&&e.code==='permission-denied'?'Este e-mail não tem permissão para publicar':'Não foi possível publicar agora')}
  b.textContent='Publicar alterações';aRender()};
+
+/* ---- Sinal online pela InfinitePay ---- */
+const IP_API='https://api.checkout.infinitepay.io';
+const ipHandle=()=>String((PAY.infinite)||(window.BJ&&BJ.infinitepay)||'').replace(/^\$/,'').trim();
+const payOn=()=>!!(ipHandle()&&FB.db);
+const novoPedidoId=()=>'bj'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function carregarReservas(){try{const q=await FB.F.getDocs(FB.F.collection(FB.db,'reservas'));DATA.reservas=q.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){DATA.reservas=DATA.reservas||[]}}
+async function pagarSinal(){const go=$('#go');if(go.getAttribute('aria-disabled')==='true'||go.dataset.busy==='1')return;
+ const s=SRV[st.s],en=entOf(s),nome=$('#nome').value.trim(),tel=digits($('#tel').value),obs=$('#obs').value.trim();
+ const ini=st.t,fim=toHM(toMin(ini)+(+s.d||30)),slot=st.d+'_'+ini.replace(':',''),order=novoPedidoId(),agora=Date.now();
+ go.dataset.busy='1';go.textContent='Reservando seu horário…';
+ try{await carregarReservas();if(isBusy(st.d,ini,s.d)){go.dataset.busy='';toast('Esse horário acabou de ser reservado por outra cliente. Escolha outro, por favor.');st.t=null;render();return}
+  await FB.F.setDoc(FB.F.doc(FB.db,'reservas',slot),{data:st.d,ini,fim,status:'aguardando',order,expira:agora+RESMIN*60000});
+  await FB.F.setDoc(FB.F.doc(FB.db,'pedidos',order),{order,slot,data:st.d,ini,fim,servico:s.n,cat:s.c,preco:+s.p||0,sinal:en,nome:nome.slice(0,80),tel:tel.slice(0,15),obs:obs.slice(0,500),criado:agora,status:'aguardando'});
+ }catch(e){go.dataset.busy='';resumo();toast(e&&e.code==='permission-denied'?'Esse horário acabou de ser reservado. Escolha outro, por favor.':'Não consegui reservar agora. Tente de novo ou fale comigo no WhatsApp.');await carregarReservas();render();return}
+ go.textContent='Abrindo o pagamento…';
+ try{const body={handle:ipHandle(),order_nsu:order,redirect_url:siteUrl(),items:[{description:`Sinal - ${s.n} - ${st.d.split('-').reverse().join('/')} ${ini}`.slice(0,120),price:Math.round(en*100),quantity:1}],customer:{name:nome,phone_number:'+55'+tel}};
+  const r=await fetch(IP_API+'/links',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+  const url=j.url||j.link||j.checkout_url||j.payment_url||(j.data&&(j.data.url||j.data.link));
+  if(!r.ok||!url)throw new Error(j.message||('HTTP '+r.status));
+  try{localStorage.setItem('bjPedido',JSON.stringify({order,slot,servico:s.n,data:st.d,ini,fim,sinal:en,preco:+s.p||0,nome,tel,obs,criado:agora}))}catch(e){}
+  location.href=url}
+ catch(e){go.dataset.busy='';resumo();try{await FB.F.setDoc(FB.F.doc(FB.db,'reservas',slot),{status:'cancelado'},{mergeFields:['status']})}catch(_){}
+  toast('O pagamento online está indisponível agora. Você pode pedir pelo WhatsApp.');console.warn('InfinitePay',e)}}
+document.addEventListener('click',e=>{if(e.target.closest('#go')&&payOn()&&entOf(SRV[st.s]||{})){e.preventDefault();pagarSinal()}},true);
+function telaPagto(html){$('#pagto').innerHTML=html;$('#pagto').hidden=false;$('#cli').hidden=true;goView('agendar');window.scrollTo(0,0)}
+function fimPagto(){$('#pagto').hidden=true;$('#cli').hidden=false;history.replaceState(null,'',location.pathname+'#agendar');st.s=null;st.d=null;st.t=null;render()}
+async function voltouDoPagamento(){const q=new URLSearchParams(location.search),order=q.get('order_nsu');if(!order)return false;
+ let P={};try{P=JSON.parse(localStorage.getItem('bjPedido')||'{}')}catch(e){}if(P.order!==order)P={order};
+ const tns=q.get('transaction_nsu'),slug=q.get('slug'),rec=q.get('receipt_url')||'',met=q.get('capture_method')||'';
+ telaPagto(`<div class="okbox wait"><div class="spin"></div><h1 style="margin-top:14px">Confirmando seu pagamento…</h1><p>Só um instante.</p></div>`);
+ let pago=false,j={};
+ if(tns&&slug){for(let i=0;i<4&&!pago;i++){try{const r=await fetch(IP_API+'/payment_check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handle:ipHandle(),order_nsu:order,transaction_nsu:tns,slug})});j=await r.json();pago=!!(j&&j.success&&j.paid)}catch(e){}if(!pago)await new Promise(r=>setTimeout(r,2500))}}
+ const dt=P.data?`${DOWL[dOf(P.data).getDay()]}, ${P.data.split('-').reverse().join('/')}`:'';
+ const linhas=P.servico?`<div class="resumo"><div><span>Serviço</span><b>${esc(P.servico)}</b></div><div><span>Dia</span><b>${dt}</b></div><div><span>Horário</span><b>${esc(P.ini||'')}</b></div><div><span>Sinal pago</span><b>${brl(j.paid_amount?j.paid_amount/100:(P.sinal||0))}</b></div><div><span>Restante</span><b>no dia do atendimento</b></div></div>`:'';
+ if(pago){try{await FB.F.setDoc(FB.F.doc(FB.db,'pagamentos',order),{order,transaction_nsu:tns,slug,receipt_url:rec.slice(0,400),capture_method:met,paid_amount:+j.paid_amount||0,criado:Date.now()})}catch(e){}
+  try{if(P.slot)await FB.F.setDoc(FB.F.doc(FB.db,'reservas',P.slot),{status:'pago'},{mergeFields:['status']})}catch(e){}
+  try{localStorage.removeItem('bjPedido')}catch(e){}
+  const msg=`Olá, Marcela! Acabei de agendar pela sua página e paguei o sinal ✅\n\n✨ ${P.servico||''}\n📅 ${dt}\n🕐 ${P.ini||''}\n👤 ${P.nome||''}${rec?'\n🧾 Comprovante: '+rec:''}`;
+  telaPagto(`<div class="okbox"><div class="okic">✓</div><h1>Agendamento confirmado!</h1><p>Recebi o seu sinal. Te espero ${P.data?'no dia '+P.data.split('-').reverse().slice(0,2).join('/'):''}${P.ini?' às '+esc(P.ini):''} 💖</p>${linhas}
+   <p style="font-size:14px">📍 ${esc(BIO.end||'')}</p>${rec?`<p><a href="${esc(rec)}" target="_blank" rel="noopener">Ver comprovante</a></p>`:''}
+   ${WHATS?`<a class="go" href="https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Avisar a Marcela no WhatsApp</a>`:''}<a class="alt" href="#" id="pgOk">Voltar para a página</a></div>`)}
+ else{const msg=`Olá, Marcela! Tentei pagar o sinal pela sua página e não apareceu a confirmação.\n\n✨ ${P.servico||''}\n📅 ${dt}\n🕐 ${P.ini||''}\n👤 ${P.nome||''}\nPedido: ${order}`;
+  telaPagto(`<div class="okbox wait"><div class="okic">…</div><h1>Ainda não vi o pagamento</h1><p>Se você já pagou, pode levar alguns instantes. Seu horário fica reservado por ${RESMIN} minutos.</p>${linhas}
+   <a class="go" href="${location.href}">Verificar de novo</a>${WHATS?`<a class="alt" href="https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Falar com a Marcela no WhatsApp</a>`:''}<a class="alt" href="#" id="pgOk">Escolher outro horário</a></div>`)}
+ $('#pgOk').onclick=e=>{e.preventDefault();fimPagto()};return true}
 /* ---- Firebase: dados publicados e login da Marcela ---- */
 const FB={F:window.FBX,db:null,auth:null,user:null};
 const isDona=u=>!!u&&((window.BJ&&BJ.donos)||[]).map(x=>String(x).toLowerCase().trim()).includes(String(u.email||'').toLowerCase());
@@ -394,12 +464,13 @@ async function entrarDona(){if(!FB.auth)return toast('A página ainda não está
 const QS=new URLSearchParams(location.search),EDITAR=QS.has('editar');
 let iniciou=false,querEditar=false;
 $('#donaBtn').onclick=()=>{if(ad.dona){goView('agendar');setMode(true)}else{querEditar=true;entrarDona()}};
-function iniciar(){if(iniciou)return;iniciou=true;render();if(EDITAR&&ad.dona){setMode(true);return}if(/agendar/.test(location.hash))goView('agendar');else bioRender()}
+function iniciar(){if(iniciou)return;iniciou=true;render();if(new URLSearchParams(location.search).get('order_nsu')&&FB.db){voltouDoPagamento();return}if(EDITAR&&ad.dona){setMode(true);return}if(/agendar/.test(location.hash))goView('agendar');else bioRender()}
 const esperaFB=()=>window.FBX||window.FBX_ERR?Promise.resolve():new Promise(r=>{window.addEventListener('fbx',r,{once:true});setTimeout(r,12000)});
 (async()=>{const cfg=window.BJ&&BJ.firebase;if(cfg)await esperaFB();FB.F=window.FBX;if(!cfg||!FB.F){iniciar();return}
  try{const fa=FB.F.initializeApp(cfg);FB.db=FB.F.initializeFirestore(fa,{localCache:FB.F.memoryLocalCache()});FB.auth=FB.F.getAuth(fa);FB.F.getRedirectResult(FB.auth).catch(()=>{})}catch(e){iniciar();return}
  const tm=setTimeout(iniciar,5000);
  try{const sn=await FB.F.getDoc(FB.F.doc(FB.db,'publico','pagina'));if(sn.exists())aplicar(sn.data())}catch(e){}
+ await carregarReservas();
  clearTimeout(tm);
  let primeiro=true;FB.F.onAuthStateChanged(FB.auth,u=>{FB.user=u;ad.dona=isDona(u);$('#modeBtn').hidden=!ad.dona;$('#donaBtn').textContent=ad.dona?'Editar horários e página':'Área da Marcela';
   if(primeiro){primeiro=false;if(EDITAR&&!u){iniciar();toast('Entre com o seu e-mail para editar');setTimeout(()=>{const d=document.querySelector('.dona');d&&d.focus()},300);return}iniciar();return}
