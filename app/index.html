@@ -166,7 +166,9 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover td{background:#fcf4f3}
 .msg p{margin-top:6px;color:var(--mut);font-weight:400;font-size:14px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--mut);font-size:14px}
 .exp{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}
-#modal{position:fixed;inset:0;background:rgba(70,35,42,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:start center;padding:4vh 12px;overflow:auto;z-index:50}
+#modal{position:fixed;inset:0;background:rgba(70,35,42,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:start center;padding:calc(4vh + env(safe-area-inset-top)) 12px calc(4vh + env(safe-area-inset-bottom) + 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:90}
+body:has(#modal:not([hidden])) .tabbar,body:has(#modal:not([hidden])) .fab,body:has(#modal:not([hidden])) .hojep{display:none!important}
+body:has(#modal:not([hidden])){overflow:hidden}
 #modal[hidden]{display:none}
 .mbox{position:relative;background:#fff;border-radius:24px;width:min(660px,100%);box-shadow:0 30px 80px rgba(70,35,42,.28);overflow:hidden}
 .mhead{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;background:linear-gradient(170deg,#9a6670,#8e5a62 55%,#7a4a52);color:#fff}
@@ -191,7 +193,7 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover td{background:#fcf4f3}
 .hist div:hover{background:#fcf4f3}
 .vars{display:flex;flex-wrap:wrap;gap:6px}.vars button{min-height:34px;font-size:13px;padding:0 10px}
 .prog{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--rg)}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--deeper);color:#fff;padding:11px 20px;border-radius:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;box-shadow:0 12px 34px rgba(70,35,42,.35)}
+#toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--deeper);color:#fff;padding:11px 20px;border-radius:14px;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;box-shadow:0 12px 34px rgba(70,35,42,.35)}
 #toast.on{opacity:1}
 
 
@@ -247,7 +249,7 @@ aside nav{display:none}aside{flex-direction:row;align-items:center;justify-conte
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:760px){
 .app{grid-template-columns:1fr}
-aside{height:auto;padding:10px 10px 8px;gap:8px;position:sticky;top:0}
+aside{height:auto;padding:calc(10px + env(safe-area-inset-top)) 10px 8px;gap:8px;position:sticky;top:0}
 .brand small,#modo{display:none}.brand b{font-size:19px}.mono{width:34px;height:34px;border-radius:10px}.mono svg{width:24px;height:24px}
 nav{flex-direction:row;overflow-x:auto;gap:2px;flex:none;margin:0;padding:0}.nsec{display:none}nav a{white-space:nowrap;padding:8px 12px;flex:none}
 .cal{max-height:calc(100vh - 300px)}}
@@ -418,7 +420,7 @@ async function expirarPedido(p,st){await F.setDoc(F.doc(FD,'pedidos',p.id),{stat
 const PST={aguardando:['Aguardando pagamento','#e3bb3c'],verificar:['Conferir pagamento','#ee8a1e'],confirmado:['Confirmado ✓','#5fbf3a'],expirado:['Não pagou (liberado)','#cdbfc1'],recusado:['Recusado','#d33a43']};
 /* ---- lista de espera ---- */
 const PERI={qualquer:'qualquer horário',manha:'manhã',tarde:'tarde',noite:'noite'};
-function espLista(d){const t=today();return[...ESP.values()].filter(e=>e.data&&e.data>=t&&(!d||e.data===d)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.criado||0)-(b.criado||0))}
+const ESP_ON=false;function espLista(d){if(!ESP_ON)return[];const t=today();return[...ESP.values()].filter(e=>e.data&&e.data>=t&&(!d||e.data===d)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.criado||0)-(b.criado||0))}
 function espMsg(e){const n=String(e.nome||'').trim().split(/\s+/)[0]||'';const dia=e.data===today()?'hoje':e.data===addDays(today(),1)?'amanhã':'no dia '+fmtD(e.data).slice(0,5);
  return`Oi${n?', '+n:''}! 💕 Aqui é a Marcela. Abriu um horário ${dia}${e.servico?' para '+e.servico:''}. Ainda tem interesse? Se quiser, me responde aqui que eu já reservo pra você.`}
 function openEspera(dia){let filtro=dia&&espLista(dia).length?dia:'';
@@ -534,13 +536,12 @@ V.agenda=()=>{if(A.mode==='mes')return V.mes();
   <button data-act="mode" data-v="mes" aria-label="Mês">${IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>')}</button>
   <a href="${esc(PAGE_URL)}?editar" aria-label="Horários disponíveis online" title="Horários online">${IC('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>')}</a>
   ${nPed?`<button data-act="pedidos" aria-label="Pedidos online">${IC('<path d="M4 13.5 6.5 5h11L20 13.5V19H4z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>')}<b class="mbd">${nPed}</b></button>`:''}
-  <button data-act="espera" aria-label="Lista de espera">${IC('<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4 3 5.5 4 8.5-1 3-4 4.5-4 8.5M16 3.5c0 4-3 5.5-4 8.5 1 3 4 4.5 4 8.5"/>')}${nEsp?`<b class="mbd" style="background:#c58b2c">${nEsp}</b>`:''}</button>
   <button data-act="lembretes" aria-label="Lembretes de amanhã">${IC('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')}${nLem?`<b class="mbd">${nLem}</b>`:''}</button></span></div>
   <div class="mwk"><button class="mar" data-act="navwk" data-v="-1" aria-label="Semana anterior">‹</button>${wk.map(d=>`<button data-act="day" data-v="${d}" class="${d===d0&&A.mode==='dia'?'on':''}${d===t?' hj':''}"><small>${DOW[parseD(d).getDay()]}</small><b>${parseD(d).getDate()}</b></button>`).join('')}<button class="mar" data-act="navwk" data-v="1" aria-label="Próxima semana">›</button></div>
   <p class="mtit">${A.mode==='dia'?(d0===t?'Hoje, ':'')+esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(parseD(d0).toLocaleDateString('pt-BR',d0===t?{day:'numeric',month:'long'}:{weekday:'long',day:'numeric',month:'long'}))):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}${A.mode==='dia'&&dayA.length?` <small>· ${dayA.length} atendimento${dayA.length===1?'':'s'}</small>`:''}${A.mode==='dia'&&nEspD?` <button class="espill" data-act="espera" data-v="${d0}">⏳ ${nEspD} na espera</button>`:''}</p></div>
  <button class="fab" data-act="novo" aria-label="Novo agendamento">+</button>${d0!==t||A.mode!=='dia'?'<button class="hojep" data-act="hoje">Hoje</button>':''}`;
  return`${mhd}<div class="head"><div><p class="mut">${d0===t?'Hoje':'Agenda'}</p><h1>${A.mode==='dia'?esc(longD.charAt(0).toUpperCase()+longD.slice(1)):'Semana de '+fmtD(wk[0]).slice(0,5)+' a '+fmtD(wk[6]).slice(0,5)}</h1></div>
- <div class="acts"><button data-act="pedidos">🌐 Pedidos online${(()=>{const n=pedidosAbertos();return n?` <b class="lbadge">${n}</b>`:''})()}</button><button data-act="lembretes">🔔 Lembretes de amanhã${(()=>{const n=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button data-act="espera">⏳ Lista de espera${(()=>{const n=espLista().length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button class="pri" data-act="novo">+ Agendar</button></div></div>
+ <div class="acts"><button data-act="pedidos">🌐 Pedidos online${(()=>{const n=pedidosAbertos();return n?` <b class="lbadge">${n}</b>`:''})()}</button><button data-act="lembretes">🔔 Lembretes de amanhã${(()=>{const n=lemList(addDays(today(),1)).filter(a=>!a.lembrete).length;return n?` <b class="lbadge">${n}</b>`:''})()}</button><button class="pri" data-act="novo">+ Agendar</button></div></div>
  <div class="bar"><div class="seg"><button data-act="mode" data-v="dia" class="${A.mode==='dia'?'on':''}">Dia</button><button data-act="mode" data-v="semana" class="${A.mode==='semana'?'on':''}">Semana</button><button data-act="mode" data-v="mes">Mês</button></div>
  <button data-act="nav" data-v="-1" aria-label="Anterior">‹</button>
  <div class="days">${wk.map(d=>`<button data-act="day" data-v="${d}" class="${d===d0&&A.mode==='dia'?'on':''} ${d===t?'hj':''}"><small>${DOW[parseD(d).getDay()]}</small>${fmtD(d).slice(0,5)}</button>`).join('')}</div>
