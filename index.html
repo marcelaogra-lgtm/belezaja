@@ -291,9 +291,8 @@ function render(){
  $('#srv').innerHTML=SRV.map((s,i)=>s.c!==st.cat?'':`<button class="card${st.s===i?' on':''}" data-s="${i}"><span class="ic">${ICON[s.c]||''}</span><span><b>${esc(s.n)}</b><small>${dur(s.d)}</small></span><span class="pr">${s.p?brl(s.p):'Sob consulta'}</span></button>`).join('');
  $('#sDia').hidden=st.s===null;
  if(st.s!==null){const c=SRV[st.s].c,ds=nextDays(45).filter(k=>free(k,c,SRV[st.s].d).length);if(st.d&&!ds.includes(st.d)){st.d=null;st.t=null}
-  $('#days').innerHTML=ds.length?ds.map(k=>{const d=dOf(k);return`<button data-d="${k}" class="${st.d===k?'on':''}" aria-label="${DOWL[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b></button>`}).join(''):'';
+  $('#days').innerHTML=ds.length?ds.map(k=>{const d=dOf(k);return`<button data-d="${k}" class="${st.d===k?'on':''}" aria-label="${DOWL[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][d.getMonth()]}</small></button>`}).join(''):'';
   $('#dHint').innerHTML=ds.length?'':`<span class="note" style="display:block">No momento não tenho horário livre para este serviço. <a href="https://wa.me/${WHATS}?text=${encodeURIComponent('Olá, Marcela! Gostaria de saber se você tem horário para '+SRV[st.s].n+'.')}" target="_blank" rel="noopener">Me chame no WhatsApp</a> que eu vejo a possibilidade de um encaixe.</span>`}
- espRender();
  $('#sHora').hidden=!st.d;
  if(st.d){const s=SRV[st.s];$('#durL').textContent='duração '+dur(s.d);const sl=free(st.d,s.c,s.d);if(st.t&&!sl.includes(st.t))st.t=null;
   $('#times').innerHTML=sl.map(t=>`<button data-t="${t}" class="${st.t===t?'on':''}">${t}</button>`).join('')}
