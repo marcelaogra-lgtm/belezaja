@@ -40,7 +40,7 @@ for (const a of ags) {
   const k = 'a:' + a.id + '@' + a.data + 'T' + a.ini;
   if (enviados[k]) continue;
   const min = Math.round((Date.parse(`${a.data}T${a.ini}:00-03:00`) - agora) / 60000);
-  if (min > ANTES + 5 || min < -10) continue;
+  if (min > ANTES + 15 || min < -10) continue; // o GitHub às vezes atrasa as conferências: avisa entre ~45 e 30 min antes
   const serv = (a.servicos || []).map(s => s.nome).filter(Boolean).join(' + ');
   fila.push({ k, title: min > 2 ? `Atendimento às ${a.ini} (em ${min} min)` : `Atendimento agora, às ${a.ini}`, body: [a.clienteNome, serv].filter(Boolean).join(' · ') });
 }
