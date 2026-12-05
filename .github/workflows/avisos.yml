@@ -1,0 +1,36 @@
+name: Avisos no celular
+
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: avisos
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/cache/restore@v4
+        with:
+          path: enviados.json
+          key: avisos-${{ github.run_id }}
+          restore-keys: avisos-
+      - run: npm install --no-save --no-audit --no-fund --prefix .github web-push@3.6.7 firebase-admin@13
+      - run: node .github/avisos.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('enviados.json') != ''
+        with:
+          path: enviados.json
+          key: avisos-${{ github.run_id }}
