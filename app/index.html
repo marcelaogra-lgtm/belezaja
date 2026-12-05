@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#8e5a62">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BelezaJá">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
@@ -218,6 +218,14 @@ body:has(#modal:not([hidden])){overflow:hidden}
 .mlg{margin:0 -4px;border-radius:12px}.mlc{min-height:96px;padding:3px 1px}.mln{font-size:12px;padding:0 4px}.mlap{font-size:9.5px;padding:1px 2px;border-left-width:2px;margin-top:2px}.mlh{font-size:11px}
 }
 .repbox{display:grid;grid-template-columns:1fr;gap:0 12px}.repbox:has(#aRepNW:not([hidden])){grid-template-columns:1fr 1fr}
+@media(max-width:760px){
+#modal{padding:0!important;place-items:start stretch;background:rgba(70,35,42,.25)}
+.mbox{width:100%;min-height:100dvh;border-radius:0;box-shadow:none;overflow:visible}
+.mhead{position:sticky;top:0;z-index:3;padding:calc(12px + env(safe-area-inset-top)) 18px 12px}
+.mbody{padding:16px 16px 0}
+.mbox .mfoot{position:sticky;bottom:0;z-index:3;background:#fff;margin:14px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(110,60,68,.08)}
+.mbox .mbody>*:last-child:not(.mfoot){margin-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
 .mhd,.fab,.hojep{display:none}
 @media(max-width:760px){
 #main:has(.mhd) .head,#main:has(.mhd) .bar,#main:has(.mhd) .sum{display:none}
@@ -710,7 +718,7 @@ function render(){const ae=document.activeElement,id=ae&&ae.id&&ae.closest&&ae.c
  lastView=view;if(id){const el=document.getElementById(id);if(el){el.focus();try{el.setSelectionRange(ss,ss)}catch(e){}}}}
 
 /* ---------- modais ---------- */
-function modal(title,body,mount){const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2><button class="x ghost" data-close aria-label="Fechar">×</button></div><div class="mbody">${body}</div></div>`;m.hidden=false;
+function modal(title,body,mount){const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="mhead"><h2>${esc(title)}</h2><button class="x ghost" data-close aria-label="Fechar">×</button></div><div class="mbody">${body}</div></div>`;m.hidden=false;m.scrollTop=0;
  m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))closeModal()};mount&&mount(m.querySelector('.mbox'));const f=m.querySelector('input:not([type=hidden]),select,textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
 function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
