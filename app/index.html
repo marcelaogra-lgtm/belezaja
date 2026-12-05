@@ -477,7 +477,7 @@ function openEspera(dia){let filtro=dia&&espLista(dia).length?dia:'';
     try{await F.setDoc(F.doc(FD,'espera',nid),o);ESP.set(nid,Object.assign({id:nid},o));filtro='';re();sched();toast('Adicionada à lista de espera')}catch(err){toast(errMsg(err))}}})})}
 /* mensagem de confirmação para a cliente que agendou pela página */
 function confTxt(p){const n=String(p.nome||'').trim().split(/\s+/)[0]||'';const d=parseD(p.data),dia=d.toLocaleDateString('pt-BR',{weekday:'long'});
- return`Oi${n?', '+n:''}! 💕 Aqui é a Marcela. Seu horário está confirmado:\n\n✨ ${p.servico||'Atendimento'}\n📅 ${dia.charAt(0).toUpperCase()+dia.slice(1)}, ${fmtD(p.data).slice(0,5)} às ${p.ini}\n📍 ${CFG.endereco||'Av. Francisco Ribeiro, 1815, Segismundo Pereira, Uberlândia'}\n\nRecebi seu sinal de ${brl(+p.sinal||0)}. O restante você paga no dia do atendimento.\nSe precisar desmarcar, me avise com pelo menos 3 dias de antecedência. Até lá!`}
+ return`Oi${n?', '+n:''}! 💕\nSeu horário está confirmado:\n✨ ${p.servico||'Atendimento'}\n\n📅 ${dia.charAt(0).toUpperCase()+dia.slice(1)}, ${fmtD(p.data).slice(0,5)} às ${p.ini}\n\n📍 ${CFG.endereco||'Av. Francisco Ribeiro, 1815, Segismundo Pereira, Uberlândia'}\n\n💰Recebi seu sinal de ${brl(+p.sinal||0)}.`}
 const novasConf=()=>[...PED.values()].filter(p=>p.status==='confirmado'&&!p.confMsg&&p.tel&&p.data>=today());
 function pedidosAbertos(){return [...PED.values()].filter(pedAberto).length}
 function openPedidos(){const l=[...PED.values()].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,60);
