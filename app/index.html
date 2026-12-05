@@ -122,14 +122,14 @@ button.avr:hover{background:#fcf6f5;box-shadow:none}
 .ap.bl{background:repeating-linear-gradient(135deg,#efe8ea 0 6px,#f7f2f3 6px 12px);border-left-color:#a89aa0;box-shadow:none}.ap.bl b{color:#7d6f75}
 .mcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 14px 14px;box-shadow:var(--sh);max-width:760px}
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px}
-.mhd{font-size:13px;color:var(--mut);text-align:center;padding:2px 0 6px;font-weight:500}
+.mwd{font-size:13px;color:var(--mut);text-align:center;padding:2px 0 6px;font-weight:500}
 .mc2{display:grid;place-items:center;border:0;background:transparent;min-height:0;padding:6px 0;border-radius:14px;box-shadow:none}
 .mc2:hover{background:#fcf3f2;box-shadow:none}
 .ring{position:relative;width:56px;height:56px;display:grid;place-items:center;flex:none}
 .ring svg{position:absolute;inset:0;width:100%;height:100%}
 .rt{fill:#fff;stroke:#efe5e4;stroke-width:4.5}.rb{fill:none;stroke:var(--deep);stroke-width:4.5;stroke-linecap:round}.rg{fill:none;stroke:#b3a6ab;stroke-width:4.5}
 .ring b{position:relative;font:600 21px/1 'Cormorant Garamond',serif;color:var(--ink)}
-.mc2.hj .ring b{color:#b23a48;font-weight:700}.mc2.hj .rt{fill:#fbeeee}
+.mc2.hj .ring b{color:#d33a43;font-weight:700}.mc2.hj .rt{fill:#fde4e6;stroke:#e8a3aa}
 .mc2.out{opacity:.35}
 .ring i{position:absolute;top:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:6px;font:600 11.5px/19px Jost,sans-serif;font-style:normal;color:#fff;text-align:center}
 .ring .bgr{left:-6px;background:#9e9095}.ring .bcl{right:-6px;background:var(--deep)}
@@ -202,6 +202,21 @@ body:has(#modal:not([hidden])){overflow:hidden}
 .espill{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;margin-left:6px;border:1px solid #ecd59a;border-radius:99px;background:#fff6e0;color:#7a5a12;font:600 13px Jost,sans-serif;box-shadow:none;cursor:pointer;vertical-align:middle}.eshd{margin:14px 0 6px;font-weight:600;color:var(--deep)}.esadd{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}.esadd summary{cursor:pointer;font-weight:600;color:var(--deep)}
 .pitem{min-width:0}.pitem>div{min-width:0;overflow-wrap:anywhere}.pact{flex-wrap:wrap}.pact button,.pact a{white-space:normal}
 .pedban{white-space:normal;display:flex;gap:10px;align-items:flex-start;width:100%;margin:0 0 10px;padding:12px 14px;border:1px solid #f0c48a;border-radius:16px;background:#fff4e3;color:#7a4a12;font:500 14px/1.4 Jost,sans-serif;text-align:left;box-shadow:none;cursor:pointer}.pedban b{font-weight:600}
+.mlg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;margin-top:6px}
+.mlh{padding:7px 2px;text-align:center;font:600 12.5px Jost,sans-serif;color:var(--mut);background:#fcf6f5;border-bottom:1px solid var(--line)}.mlh.sab{color:#c0394a}
+.mlc{min-height:112px;padding:4px 3px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;min-width:0;overflow:hidden}.mlc:nth-child(7n){border-right:0}.mlc.out{background:#faf6f6}.mlc.out .mln{opacity:.45}
+.mln{display:inline-block;font:500 13px Jost,sans-serif;color:var(--ink);padding:0 5px;border-radius:8px;margin-bottom:2px}.mlc.hj .mln{background:#d33a43;color:#fff;font-weight:600}
+.mlap{display:block;width:100%;min-height:0;margin:2px 0 0;padding:2px 4px;border:0;border-left:3px solid var(--pc);border-radius:4px;background:color-mix(in srgb,var(--pc) 16%,#fff);color:var(--ink);font:500 12px/1.3 Jost,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none;cursor:pointer}.mlap.bl{color:var(--mut)}
+.mlmais{display:block;font-size:11px;color:var(--mut);padding:1px 4px}
+.mmnav,.mvis{display:none}
+@media(max-width:760px){
+.mmnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px}.mmnav b{font:600 18px Jost,sans-serif;color:var(--deep);min-width:160px;text-align:center}
+.mmnav .mar{min-height:40px;width:40px;padding:0;border:0;background:none;box-shadow:none;color:var(--deep);font-size:24px}
+.mvis{display:flex;justify-content:center;gap:22px;margin-top:4px}
+.mvis button{min-height:34px;padding:0;border:0;background:none;box-shadow:none;display:flex;align-items:center;gap:7px;font:500 14.5px Jost,sans-serif;color:var(--ink)}
+.mvis i{width:18px;height:18px;border-radius:50%;border:2px solid #b9a4a8;box-sizing:border-box}.mvis .on i{border:5px solid var(--deep)}
+.mlg{margin:0 -4px;border-radius:12px}.mlc{min-height:96px;padding:3px 1px}.mln{font-size:12px;padding:0 4px}.mlap{font-size:9.5px;padding:1px 2px;border-left-width:2px;margin-top:2px}.mlh{font-size:11px}
+}
 .mhd,.fab,.hojep{display:none}
 @media(max-width:760px){
 #main:has(.mhd) .head,#main:has(.mhd) .bar,#main:has(.mhd) .sum{display:none}
@@ -217,7 +232,7 @@ body:has(#modal:not([hidden])){overflow:hidden}
 .mwk{display:grid;grid-template-columns:22px repeat(7,1fr) 22px;align-items:center;gap:2px}
 .mwk button{min-height:0;height:54px;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;color:var(--ink)}
 .mwk button small{font-size:11.5px;color:var(--mut);font-weight:500}.mwk button b{font:500 18px Jost,sans-serif}
-.mwk button.hj b{color:var(--deep);font-weight:700}
+.mwk button.hj b{color:#d33a43;font-weight:700}
 .mwk button.on{background:var(--rg);color:#fff;box-shadow:0 6px 16px rgba(142,90,98,.3)}.mwk button.on small,.mwk button.on b{color:#fff}
 .mwk .mar{height:40px;color:var(--mut);font-size:22px;border-radius:10px}
 .mtit{margin:6px 0 0;text-align:center;font:600 15px Jost,sans-serif;color:var(--deep)}.mtit small{color:var(--mut);font-weight:500}
@@ -572,16 +587,26 @@ V.mes=()=>{const d0=parseD(A.date),y=d0.getFullYear(),m=d0.getMonth(),first=new 
   const cap=e.on?Math.max(60,toMin(e.f)-toMin(e.i)):600,fb=Math.min(1,cl.reduce((s,a)=>s+mins(a),0)/cap),fg=Math.min(1-fb,bl.reduce((s,a)=>s+mins(a),0)/cap);
   const ring=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" class="rt"/>${fg>0?`<circle cx="24" cy="24" r="20" class="rg" stroke-dasharray="${(C*fg).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-C*fb).toFixed(1)}" transform="rotate(-90 24 24)"/>`:''}${fb>0?`<circle cx="24" cy="24" r="20" class="rb" stroke-dasharray="${(C*fb).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 24 24)"/>`:''}</svg>`;
   return`<button class="mc2${k.slice(0,7)!==mk?' out':''}${k===t?' hj':''}" data-act="day" data-v="${k}" aria-label="${fmtD(k)}: ${cl.length} atendimento${cl.length===1?'':'s'}, ${bl.length} bloqueio${bl.length===1?'':'s'}, ${Math.round((fb+fg)*100)}% ocupado"><span class="ring">${ring}<b>${parseD(k).getDate()}</b>${bl.length?`<i class="bgr">${bl.length}</i>`:''}${cl.length?`<i class="bcl">${cl.length}</i>`:''}</span></button>`};
- const lista=()=>{const ks=Object.keys(by).filter(k=>k.startsWith(mk)).sort();if(!ks.length)return empty('Nenhum horário neste mês.');
-  return ks.map(k=>{const l=by[k].slice().sort((a,b)=>a.ini.localeCompare(b.ini)),d=parseD(k);
-   return`<h3 style="margin-top:18px">${esc(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</h3><div class="wrapT"><table class="tbl"><tbody>${l.map(a=>`<tr data-act="ap" data-v="${esc(a.id)}"><td class="num" style="width:110px">${esc(a.ini)}–${esc(a.fim)}</td><td><span class="dot" style="display:inline-block;margin-right:8px;background:${isB(a)?'#a89aa0':pc(a.prof)}"></span><b>${esc(a.clienteNome||'Sem nome')}</b>${isB(a)?' <small class="mut">bloqueio</small>':`<br><small class="mut">${esc(srvNames(a))}</small>`}</td><td class="num">${isB(a)?'':brl(a.total)}</td></tr>`).join('')}</tbody></table></div>`}).join('')};
- return`<div class="head"><div><p class="mut">Visão mensal</p><h1>${esc(tit.charAt(0).toUpperCase()+tit.slice(1))}</h1></div><div class="acts"><button class="pri" data-act="novo">+ Agendar</button></div></div>
+ const MESA=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ const lista=()=>`<div class="mlg">${DOW.map((d,i)=>`<div class="mlh${i===6?' sab':''}">${d}</div>`).join('')}${days.map(k=>{const l=(by[k]||[]).slice().sort((a,b)=>String(a.ini).localeCompare(String(b.ini))),d=parseD(k);
+  return`<div class="mlc${k.slice(0,7)!==mk?' out':''}${k===t?' hj':''}" data-act="day" data-v="${k}"><span class="mln">${d.getDate()===1?'1 '+MESA[d.getMonth()]:d.getDate()}</span>${l.slice(0,6).map(a=>`<button class="mlap${isB(a)?' bl':''}" data-act="ap" data-v="${esc(a.id)}" style="--pc:${isB(a)?'#b8aab0':(STCOR[a.status]||pc(a.prof))}" title="${esc(a.ini)}–${esc(a.fim)} ${esc(a.clienteNome||'')}">${esc(a.ini)} ${esc(String(a.clienteNome||(isB(a)?'Bloqueio':'')).trim().split(/\s+/)[0])}</button>`).join('')}${l.length>6?`<span class="mlmais">+${l.length-6}</span>`:''}</div>`}).join('')}</div>`;
+ const IC=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+ const mh=`<div class="mhd"><div class="mtop"><span class="mmes">Agenda</span><span class="mic">
+  <button data-act="mode" data-v="dia" aria-label="Ver dia">${IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17"/>')}</button>
+  <button data-act="mode" data-v="semana" aria-label="Ver semana">${IC('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M9.2 10v10M14.8 10v10"/>')}</button>
+  <a href="${esc(PAGE_URL)}?editar" aria-label="Horários disponíveis online">${IC('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>')}</a>
+  <button data-act="lembretes" aria-label="Lembretes de amanhã">${IC('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')}</button></span></div>
+  <div class="mmnav"><button class="mar" data-act="nav" data-v="-1" aria-label="Mês anterior">‹</button><b>${MESN[m]} ${y}</b><button class="mar" data-act="nav" data-v="1" aria-label="Próximo mês">›</button></div>
+  <div class="mvis"><button data-act="mlist" data-v="0" class="${A.mlist?'':'on'}"><i></i>Visão contador</button><button data-act="mlist" data-v="1" class="${A.mlist?'on':''}"><i></i>Visão lista</button></div>
+  <p class="mtit"><small>${inM.length} atendimento${inM.length===1?'':'s'} no mês</small></p></div>
+ <button class="fab" data-act="novo" aria-label="Novo agendamento">+</button>${mk!==today().slice(0,7)?'<button class="hojep" data-act="hoje">Hoje</button>':''}`;
+ return`${mh}<div class="head"><div><p class="mut">Visão mensal</p><h1>${esc(tit.charAt(0).toUpperCase()+tit.slice(1))}</h1></div><div class="acts"><button class="pri" data-act="novo">+ Agendar</button></div></div>
  <div class="bar"><div class="seg"><button data-act="mode" data-v="dia">Dia</button><button data-act="mode" data-v="semana">Semana</button><button data-act="mode" data-v="mes" class="on">Mês</button></div>
  <button data-act="nav" data-v="-1" aria-label="Mês anterior">‹</button><button data-act="nav" data-v="1" aria-label="Próximo mês">›</button><button data-act="hoje">Hoje</button>
  <select id="agProf" aria-label="Profissional">${opt('todos','Todos os profissionais',A.prof)}${profs.map(p=>opt(p.id,p.nome,A.prof)).join('')}</select>
  <div class="seg"><button data-act="mlist" data-v="0" class="${A.mlist?'':'on'}">Contador</button><button data-act="mlist" data-v="1" class="${A.mlist?'on':''}">Lista</button></div></div>
  <div class="sum"><span><b>${inM.length}</b> atendimento${inM.length===1?'':'s'} no mês</span><span>Previsto <b>${brl(inM.reduce((s,a)=>s+(+a.total||0),0))}</b></span><span>Recebido <b>${brl(inM.reduce((s,a)=>s+pago(a),0))}</b></span>${top?`<span>Dia mais cheio <b>${fmtD(top).slice(0,5)} (${topN})</b></span>`:''}</div>
- ${A.mlist?lista():`<div class="mcard"><div class="mgrid">${DOW.map(d=>`<div class="mhd">${d}</div>`).join('')}${days.map(cell).join('')}</div>
+ ${A.mlist?lista():`<div class="mcard"><div class="mgrid">${DOW.map(d=>`<div class="mwd">${d}</div>`).join('')}${days.map(cell).join('')}</div>
  <div class="mleg"><span><i class="lc"></i>Atendimentos</span><span><i class="lg2"></i>Bloqueios e compromissos</span></div>
  <p class="mut" style="font-size:13.5px;margin-top:6px">A borda do círculo mostra quanto do seu dia está ocupado: quanto mais cheia, mais ocupado. O número rosa é a quantidade de atendimentos e o cinza, de bloqueios. A ocupação é calculada pelo seu expediente, que você ajusta em <a href="#ajustes" style="color:var(--deep);font-weight:600">Ajustes</a>.</p></div>`}`};
 V.cobrancas=()=>{const t=today();const list=arr('agendamentos').filter(a=>ativo(a)&&a.data<=t&&saldo(a)>0.009).sort((a,b)=>b.data.localeCompare(a.data));
