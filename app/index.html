@@ -408,7 +408,7 @@ async function bulkPut(c,items,prog){items=items.map(o=>{o=clean(o);if(!o.id)o.i
  pubSoon(c)}
 
 /* ---- Pedidos da página com sinal online (InfinitePay) ---- */
-const PED=new Map(),PAG=new Map(),RESV=new Map(),ESP=new Map();let pedOn=false,pedT=0,IPH='';const checando=new Set();
+const PED=new Map(),PAG=new Map(),RESV=new Map(),ESP=new Map();let pedOn=false,pedT=0,IPH=String((window.BJ&&BJ.infinitepay)||'').replace(/^\$/,'').trim();const checando=new Set();
 const RESMIN_APP=+((window.BJ&&BJ.reservaMin)||30);
 const IP_CHECK='https://api.checkout.infinitepay.io/payment_check';
 async function ouvirPedidos(){if(pedOn||!FD)return;pedOn=true;
@@ -480,7 +480,7 @@ function confTxt(p){const n=String(p.nome||'').trim().split(/\s+/)[0]||'';const 
  return`Oi${n?', '+n:''}! 💕\nSeu horário está confirmado:\n✨ ${p.servico||'Atendimento'}\n\n📅 ${dia.charAt(0).toUpperCase()+dia.slice(1)}, ${fmtD(p.data).slice(0,5)} às ${p.ini}\n\n📍 ${CFG.endereco||'Av. Francisco Ribeiro, 1815, Segismundo Pereira, Uberlândia'}\n\n💰Recebi seu sinal de ${brl(+p.sinal||0)}.`}
 const novasConf=()=>[...PED.values()].filter(p=>p.status==='confirmado'&&!p.confMsg&&p.tel&&p.data>=today());
 function pedidosAbertos(){return [...PED.values()].filter(pedAberto).length}
-function openPedidos(){const l=[...PED.values()].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,60);
+function openPedidos(){if(!pedOn){ouvirPedidos();toast('Carregando pedidos…');return setTimeout(openPedidos,1800)}const l=[...PED.values()].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,60);
  modal('Pedidos da página',`<p class="mut" style="margin-top:-6px">Quando a cliente paga o sinal online, o agendamento entra sozinho na agenda. Aqui você vê todos os pedidos e resolve os que ficaram pendentes.</p>
  ${!IPH?'<p class="note">O pagamento online ainda não está ligado: falta a InfiniteTag em "Sua Página & Link → Editar horários e página → Serviços e valores".</p>':''}
  <div class="plist">${l.length?l.map(p=>{const s=PST[p.status]||[p.status,'#ccc'],pg=PAG.get(p.order);return`<div class="pitem"><div><b>${esc(p.nome||'')}</b> <small class="mut">${esc(p.tel||'')}</small><br><span>${esc(p.servico||'')} · ${fmtD(p.data||'')} às ${esc(p.ini||'')}</span><br><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s[1]};margin-right:5px"></i>${s[0]} · sinal ${brl(p.sinal||0)}${pg&&pg.receipt_url?` · <a href="${esc(pg.receipt_url)}" target="_blank" rel="noopener">comprovante</a>`:''}</small>${p.obs?`<br><small class="mut">Obs.: ${esc(p.obs)}</small>`:''}</div>
@@ -532,7 +532,7 @@ function showLogin(msg,other){$('#login').hidden=false;$('#lgMsg').textContent=m
 async function entrar(){const pv=new F.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});$('#lgMsg').textContent='Abrindo o Google…';
  try{await F.signInWithPopup(FA,pv)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))return F.signInWithRedirect(FA,pv);$('#lgMsg').textContent=/popup-closed|cancelled/.test(c)?'':c.includes('unauthorized-domain')?'Este endereço ainda não foi liberado no Firebase (Domínios autorizados).':'Não foi possível entrar agora. Tente de novo.'}}
 function sair(){if(FA)F.signOut(FA).then(()=>location.reload())}
-function listen(){if(listening)return;listening=true;let pend=0;const t=setTimeout(()=>{if(pend>0){setMode('lento');setTimeout(pubSrv,500);setTimeout(ouvirPedidos,700)}},12000);
+function listen(){if(listening)return;listening=true;let pend=0;setTimeout(ouvirPedidos,1500);const t=setTimeout(()=>{if(pend>0){setMode('lento');setTimeout(pubSrv,500);setTimeout(ouvirPedidos,700)}},12000);
  const done=()=>{if(--pend===0){clearTimeout(t);setMode('nuvem');if(view==='agenda')setTimeout(scrollNow,50);setTimeout(autoBaixa,800);setTimeout(pubBusy,2000);setTimeout(pubSrv,2200);setTimeout(ouvirPedidos,1200)}};
  COLS.forEach(c=>{for(let b=0;b<nb(c);b++){pend++;let first=true,known=new Set();
   F.onSnapshot(bRef(c,b),{includeMetadataChanges:true},s=>{const m=(s.exists()&&s.data().i)||{};known.forEach(id=>{if(!(id in m))D[c].delete(id)});known=new Set(Object.keys(m));for(const id in m)D[c].set(id,Object.assign({},m[id],{id}));
